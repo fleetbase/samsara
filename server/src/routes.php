@@ -17,6 +17,8 @@ Route::prefix(config('samsara.api.routing.prefix', 'samsara'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1', 'middleware' => ['fleetbase.protected']],
                     function ($router) {
+                        $router->get('provider', 'SamsaraTelematicController@provider');
+                        $router->get('connections', 'SamsaraTelematicController@connections');
                         $router->get('connections/{id}/vehicles', 'SamsaraTelematicController@summary');
                         $router->post('connections/{id}/match-vehicles', 'SamsaraTelematicController@matchVehicles');
                     }

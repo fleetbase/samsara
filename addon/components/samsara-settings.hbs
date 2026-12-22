@@ -1,145 +1,133 @@
-<div class="space-y-4">
-    <ContentPanel @title="Samsara Credentials" @open={{true}} @wrapperClass="bordered-classic">
-        <div class="flex flex-row justify-end mb-4">
-            <Button @text="New Samsara Credential" @icon="plus" @onClick={{this.createNewCredential}} @isLoading={{this.loadApiCredentials.isRunning}} />
-        </div>
-        <div class="space-y-4">
-            {{#each this.apiCredentials as |apiCredential|}}
-                <div class="border border-gray-700 shadow-sm rounded-md px-4 py-2">
-                    <InputGroup @name="Name" @helpText="Samsara API Credential nickname.">
-                        {{! template-lint-disable require-input-label }}
-                        <Input @value={{apiCredential.name}} placeholder="Samsara API Token" class="form-input form-input-sm w-full" disabled={{this.saveApiCredentials.isRunning}} />
-                    </InputGroup>
-                    <InputGroup @name="API Token" @helpText="Your Samsara API Token.">
-                        {{! template-lint-disable require-input-label }}
-                        <Input @value={{apiCredential.api_token}} placeholder="Samsara API Token" class="form-input form-input-sm w-full" disabled={{this.saveApiCredentials.isRunning}} />
-                    </InputGroup>
-                    <InputGroup @name="Webhook Secret" @helpText="Your Samsara Webhook Secret.">
-                        {{! template-lint-disable require-input-label }}
-                        <Input @value={{apiCredential.webhook_secret}} placeholder="Samsara Webhook Secret" class="form-input form-input-sm w-full" disabled={{this.saveApiCredentials.isRunning}} />
-                    </InputGroup>
-                    <div class="flex flex-row items-center space-x-4">
-                        <InputGroup @name="Sandbox">
-                            {{! template-lint-disable require-input-label }}
-                            <Toggle @label="Sandbox" @value={{apiCredential.is_sandbox}} @onToggle={{fn (mut apiCredential.is_sandbox)}} @disabled={{this.saveApiCredentials.isRunning}} />
-                        </InputGroup>
-                        <Button
-                            @text="Test Connection"
-                            @icon="plug"
-                            @onClick={{perform this.testCredentialConnection apiCredential}}
-                            @disabled={{this.saveApiCredentials.isRunning}}
-                            @isLoading={{this.testCredentialConnection.isRunning}}
-                        />
-                        <Button
-                            @text="Sync"
-                            @icon="sync"
-                            @onClick={{perform this.runSync apiCredential}}
-                            @disabled={{this.saveApiCredentials.isRunning}}
-                            @isLoading={{this.runSync.isRunning}}
-                        />
-                        <Button @text="Delete" @type="danger" @icon="trash" @disabled={{this.deleteApiCredential.isRunning}} @onClick={{perform this.deleteApiCredential apiCredential}} />
-                    </div>
-                    {{#if (get this.syncResults apiCredential.id)}}
-                        {{#let (get this.syncResults apiCredential.id) as |syncResults|}}
-                            <div class="bg-white dark:bg-gray-900 shadow-sm p-2 rounded-md font-mono text-xs border border-gray-200 dark:border-gray-700 text-green-500">
-                                <div class="font-bold font-mono">Sync Results</div>
-                                <hr class="border-0 bg-green-500 h-px my-1" />
-                                <div class="font-mono">Duration: {{format-duration syncResults.duration}}</div>
-                                <div>Errors: {{syncResults.errors}}</div>
-                                {{#each syncResults.error_details as |error|}}
-                                    <div class="text-red-500 ml-2 font-mono">{{error}}</div>
-                                {{/each}}
-                                <div class="font-mono">Synced: {{syncResults.synced}}</div>
-                                <div class="font-mono">Updated: {{syncResults.updated}}</div>
-                                <div class="font-mono">Created: {{syncResults.created}}</div>
-                                <div class="font-mono font-semibold">Total: {{syncResults.total}}</div>
-                            </div>
-                        {{/let}}
-                    {{/if}}
+<Settings::Page @title={{t "samsara.settings.title"}} @isLoading={{this.load.isRunning}} class="samsara-settings" data-test-samsara-settings>
+    {{#if this.error}}
+        <Settings::Section @bare={{true}}>
+            <div class="fb-settings-card fb-settings-empty" data-test-samsara-error>
+                <span class="fb-settings-empty-title">{{t "samsara.settings.load-error"}}</span>
+                <span>{{this.error}}</span>
+                <Button @size="xs" @icon="rotate" @text={{t "samsara.settings.retry"}} @onClick={{perform this.load}} />
+            </div>
+        </Settings::Section>
+    {{else}}
+        <Settings::Section @title={{t "samsara.settings.provider"}}>
+            <div class="samsara-settings-provider" data-test-samsara-provider>
+                <span class="samsara-settings-provider-icon"><SamsaraIcon /></span>
+                <div class="samsara-settings-provider-text">
+                    <span class="samsara-settings-provider-name">Samsara</span>
+                    <span class="samsara-settings-provider-description" title={{this.description}} data-test-samsara-description>{{this.description}}</span>
                 </div>
-            {{else}}
-                <div class="h-26 w-full flex flex-col items-center justify-center">
-                    <div class="text-gray-200 dark:text-gray-800 text-base mb-2">No Samsara Credentials</div>
-                    <Button @text="Create New Samsara Credential" @icon="plus" @size="xs" @onClick={{this.createNewCredential}} @isLoading={{this.loadApiCredentials.isRunning}} />
-                </div>
-            {{/each}}
+                {{#if this.provider.docs_url}}
+                    <a
+                        href={{this.provider.docs_url}}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="fb-settings-icon-button"
+                        title={{t "samsara.settings.open-docs"}}
+                        aria-label={{t "samsara.settings.open-docs"}}
+                    >
+                        <FaIcon @icon="arrow-up-right-from-square" @size="sm" />
+                    </a>
+                {{/if}}
+            </div>
+        </Settings::Section>
 
-            {{#if this.apiCredentials}}
-                <div class="mt-4">
-                    <Button @type="primary" @text="Save" @icon="save" @onClick={{perform this.saveApiCredentials}} @isLoading={{this.saveApiCredentials.isRunning}} />
-                </div>
-            {{/if}}
-        </div>
-    </ContentPanel>
-    <ContentPanel @title="Samsara Webhook URL" @open={{true}} @wrapperClass="bordered-classic">
-        <div class="py-2">
-            <ClickToCopy
-                @value={{this.webhookUrl}}
-                class="mb-2 px-3 py-2 rounded-md bg-gray-200 dark:bg-gray-900 text-center flex items-center text-sm font-mono font-semibold text-blue-500"
-            >
-                {{this.webhookUrl}}
-            </ClickToCopy>
-            <p class="text-sm">Configure this URL in your Samsara dashboard, make sure to setup webhook authentication if needed.</p>
-        </div>
-    </ContentPanel>
-    <ContentPanel @title="Synced Vehicles" @open={{true}} @wrapperClass="bordered-classic" @panelBodyClass="p-0i" @panelBodyWrapperClass="p-0i">
-        <div class="flex flex-row px-4 py-2 space-x-4">
-            <Input @value={{this.vehicleSearchQuery}} placeholder="Search vehicles by keyword" class="form-input" disabled={{this.loadSamsaraVehicles.isRunning}} />
-            <Button @text="Search" @icon="magnifying-glass" @onClick={{this.searchVehicles}} @isLoading={{this.loadSamsaraVehicles.isRunning}} />
-        </div>
-        <div class="next-table-wrapper h-auto">
-            <table class="table table-fixed w-full h-auto">
-                <thead>
-                    <tr>
-                        <th class="text-left">Name</th>
-                        <th class="text-left">VIN</th>
-                        <th class="text-left">Serial</th>
-                        <th class="text-left">Vehicle</th>
-                        <th class="text-left">FleetOps ID</th>
-                        <th class="text-left">Sync Date</th>
-                        <th class="text-left" {{set-width "70px"}}></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#each this.vehicles as |samsaraVehicle|}}
-                        <tr>
-                            <td>{{n-a samsaraVehicle.name "-"}}</td>
-                            <td>{{n-a samsaraVehicle.vin "-"}}</td>
-                            <td>{{n-a samsaraVehicle.serial "-"}}</td>
-                            <td>{{n-a (trim (concat samsaraVehicle.year " " samsaraVehicle.make " " samsaraVehicle.model)) "-"}}</td>
-                            <td>
-                                <a
-                                    href="#"
-                                    {{on "click" (fn this.viewFleetOpsVehicle samsaraVehicle.vehicle)}}
-                                    class="text-blue-500 hover:text-blue-400"
-                                >{{samsaraVehicle.vehicle.public_id}}</a>
-                            </td>
-                            <td>{{format-date samsaraVehicle.last_sync_at}}</td>
-                            <td>
-                                <a
-                                    href="#"
-                                    class="text-blue-500 hover:text-blue-400 flex flex-row items-center"
-                                    {{on "click" (perform this.syncVehicle samsaraVehicle)}}
-                                    disabled={{this.syncVehicle.isRunning}}
-                                >
-                                    {{#if (and (eq this.currentVehicleSyncing samsaraVehicle.id) this.syncVehicle.isRunning)}}
-                                        <Spinner @wrapperClass="text-blue-500 mr-2" />
-                                    {{/if}}
-                                    <span>Sync</span>
-                                </a>
-                            </td>
-                        </tr>
-                    {{/each}}
-                </tbody>
-            </table>
-        </div>
-        <Pagination
-            @meta={{this.vehiclesMeta}}
-            @currentPage={{this.vehiclesMeta.current_page}}
-            @onPageChange={{this.changeVehiclesPage}}
-            @isLoading={{this.loadSamsaraVehicles.isRunning}}
-            class="px-4"
-        />
-    </ContentPanel>
-    <Spacer @height="200px" />
-</div>
+        {{#if this.canList}}
+            <Settings::Section @title={{t "samsara.settings.connections"}} @tip={{t "samsara.settings.connections-help"}} @count={{this.rows.length}}>
+                <:actions>
+                    {{#if this.canCreate}}
+                        <Button @size="xs" @icon="plus" @text={{t "samsara.settings.connect"}} @onClick={{this.connect}} data-test-samsara-connect />
+                    {{/if}}
+                </:actions>
+                <:default>
+                    {{#if this.rows.length}}
+                        <div class="fb-settings-table-scroll">
+                            <table class="fb-settings-table samsara-settings-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{t "samsara.settings.col-connection"}}</th>
+                                        <th>{{t "samsara.settings.col-status"}}</th>
+                                        <th>{{t "samsara.settings.col-linked"}}</th>
+                                        <th>{{t "samsara.settings.col-unmatched"}}</th>
+                                        <th>{{t "samsara.settings.col-webhook"}}</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each this.rows as |row|}}
+                                        <tr class="is-clickable" data-test-samsara-connection={{row.id}} {{on "click" (fn this.open row)}}>
+                                            <td class="is-strong samsara-settings-name-cell" title={{row.name}}>{{row.name}}</td>
+                                            <td><span class="fb-settings-tag {{row.statusTone}}" data-test-samsara-connection-status>{{smart-humanize row.status}}</span></td>
+                                            <td class="{{if row.hasNotLinked 'is-warning' 'is-muted'}}" data-test-samsara-connection-linked>{{row.linked}}</td>
+                                            <td class="is-muted">{{row.unmatched}}</td>
+                                            <td class="samsara-settings-url-cell">
+                                                {{#if row.webhookUrl}}
+                                                    <code class="samsara-settings-url" title={{row.webhookUrl}} data-test-samsara-connection-webhook>{{row.webhookUrl}}</code>
+                                                {{else}}
+                                                    <span class="fb-settings-muted">—</span>
+                                                {{/if}}
+                                            </td>
+                                            <td class="fb-settings-table-actions">
+                                                {{#if row.webhookUrl}}
+                                                    <button
+                                                        type="button"
+                                                        class="fb-settings-icon-button"
+                                                        title={{t "samsara.settings.copy-webhook"}}
+                                                        aria-label={{t "samsara.settings.copy-webhook"}}
+                                                        data-test-samsara-copy-connection-webhook
+                                                        {{on "click" (fn this.copy row.webhookUrl)}}
+                                                    >
+                                                        <FaIcon @icon="copy" @size="sm" />
+                                                    </button>
+                                                {{/if}}
+                                                <span class="fb-settings-icon-button" aria-hidden="true"><FaIcon @icon="chevron-right" @size="sm" /></span>
+                                            </td>
+                                        </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    {{else}}
+                        <div class="fb-settings-empty" data-test-samsara-empty>
+                            <span class="fb-settings-empty-title">{{t "samsara.settings.empty-title"}}</span>
+                            <span>{{t "samsara.settings.empty-help"}}</span>
+                            {{#if this.canCreate}}
+                                <Button @type="primary" @size="sm" @icon="plug" @text={{t "samsara.settings.connect"}} @onClick={{this.connect}} />
+                            {{/if}}
+                        </div>
+                    {{/if}}
+                </:default>
+            </Settings::Section>
+        {{/if}}
+
+        <Settings::Section @title={{t "samsara.settings.credentials"}} @tip={{t "samsara.settings.credentials-help"}}>
+            {{#each this.credentialFields as |field|}}
+                <Settings::Row @label={{field.label}} @sub={{field.help_text}} data-test-samsara-credential={{field.name}}>
+                    {{#if field.required}}
+                        <span class="fb-settings-tag is-info">{{t "samsara.settings.required"}}</span>
+                    {{else}}
+                        <span class="fb-settings-tag">{{t "samsara.settings.optional"}}</span>
+                    {{/if}}
+                </Settings::Row>
+            {{/each}}
+        </Settings::Section>
+
+        {{#if this.webhookUrl}}
+            <Settings::Section @title={{t "samsara.settings.webhook"}} @tip={{t "samsara.settings.webhook-help"}}>
+                <Settings::Row @label={{t "samsara.settings.webhook-url"}} @sub={{this.webhookSub}} @stacked={{true}}>
+                    <div class="samsara-settings-url-field">
+                        <code class="samsara-settings-url" title={{this.webhookUrl}} data-test-samsara-webhook-url>{{this.webhookUrl}}</code>
+                        <button
+                            type="button"
+                            class="fb-settings-icon-button"
+                            title={{t "samsara.settings.copy-webhook"}}
+                            aria-label={{t "samsara.settings.copy-webhook"}}
+                            data-test-samsara-copy-webhook
+                            {{on "click" (fn this.copy this.webhookUrl)}}
+                        >
+                            <FaIcon @icon="copy" @size="sm" />
+                        </button>
+                    </div>
+                </Settings::Row>
+            </Settings::Section>
+        {{/if}}
+    {{/if}}
+</Settings::Page>

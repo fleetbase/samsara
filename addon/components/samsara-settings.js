@@ -2,133 +2,134 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { debug } from '@ember/debug';
 import { task } from 'ember-concurrency';
-import { all } from 'rsvp';
 
+const TELEMATICS_ROUTE = 'console.fleet-ops.connectivity.telematics.index';
+const NAMESPACE = 'samsara/int/v1';
+
+/** How each telematic status reads in a connection's tag. */
+const STATUS_TONES = {
+    connected: 'is-success',
+    active: 'is-success',
+    synchronizing: 'is-info',
+    error: 'is-warning',
+    degraded: 'is-warning',
+    disconnected: 'is-warning',
+};
+
+/**
+ * Fleet-Ops › Settings › Samsara.
+ *
+ * Lists the organization's Samsara connections (Fleet-Ops telematics whose provider is
+ * Samsara), each with how many of its vehicles are on a Fleet-Ops vehicle, what it does with
+ * vehicles it cannot match, and its webhook URL. Connections are created, tested, synced and
+ * changed in Fleet-Ops' telematics sheet; this page opens it.
+ */
 export default class SamsaraSettingsComponent extends Component {
-    @service store;
     @service fetch;
-    @service notifications;
+    @service store;
     @service hostRouter;
-    @service currentUser;
-    @tracked apiCredentials = [];
-    @tracked vehicles = [];
-    @tracked vehiclesMeta = {};
-    @tracked vehicleSearchQuery = '';
-    @tracked syncResults = {};
-    @tracked currentVehicleSyncing;
-
-    get webhookUrl() {
-        return this.fetch.host + '/samsara/webhook/' + this.currentUser.companyId;
-    }
+    @service notifications;
+    @service abilities;
+    @service intl;
+    @tracked provider = null;
+    @tracked connections = [];
+    @tracked summaries = {};
+    @tracked error = null;
 
     constructor() {
         super(...arguments);
-        this.loadApiCredentials.perform();
-        this.loadSamsaraVehicles.perform();
+        this.load.perform();
     }
 
-    @task *loadApiCredentials() {
-        try {
-            const apiCredentials = yield this.store.findAll('samsara-credential');
-            this.apiCredentials = Array.from(apiCredentials);
-        } catch (err) {
-            debug('[Samsara] Unable to load Samsara API Credentials: ' + err.message);
-        }
+    get canList() {
+        return this.abilities.can('fleet-ops list telematic');
     }
 
-    @task *loadSamsaraVehicles(params = {}) {
-        try {
-            const vehicles = yield this.store.query('samsara-vehicle', params);
-            this.vehicles = Array.from(vehicles);
-            this.vehiclesMeta = vehicles.meta;
-        } catch (err) {
-            debug('[Samsara] Unable to load Samsara Vehicles: ' + err.message);
-        }
+    get canCreate() {
+        return this.abilities.can('fleet-ops create telematic');
     }
 
-    @task *saveApiCredentials() {
-        try {
-            yield all(this.apiCredentials.map((c) => c.save()));
-            this.notifications.success('Samsara credentials saved.');
-        } catch (err) {
-            this.notifications.serverError(err);
-            debug('[Samsara] Faile to save Samsara API Credentials: ' + err.message);
-        }
+    get description() {
+        return this.provider?.description ?? this.intl.t('samsara.settings.description-fallback');
     }
 
-    @task *deleteApiCredential(samsaraCredential) {
-        try {
-            yield samsaraCredential.destroyRecord();
-            this.notifications.success('Samsara credentials saved.');
-        } catch (err) {
-            this.notifications.serverError(err);
-            debug('[Samsara] Faile to delete Samsara API Credentials: ' + err.message);
-        }
+    get credentialFields() {
+        return this.provider?.required_fields ?? [];
     }
 
-    @task *testCredentialConnection(samsaraCredential) {
-        try {
-            const result = yield this.fetch.post(`credentials/${samsaraCredential.id}/test`, {}, { namespace: 'samsara/int/v1' });
-            this.notifications.success('Samsara connection successful.');
-            console.log('[result]', result);
-        } catch (err) {
-            this.notifications.serverError(err);
-            debug('[Samsara] Failed to test connection Samsara API Credential: ' + err.message);
-        }
+    get webhookUrl() {
+        return this.provider?.webhook_url ?? null;
     }
 
-    @task *runSync(samsaraCredential) {
-        try {
-            const result = yield this.fetch.post(`credentials/${samsaraCredential.id}/sync`, {}, { namespace: 'samsara/int/v1' });
-            this.notifications.success('Samsara sync started successfully.');
-            this.syncResults = {
-                ...this.syncResults,
-                [samsaraCredential.id]: result,
+    get webhookSub() {
+        return this.connections.length ? this.intl.t('samsara.settings.webhook-url-sub') : this.intl.t('samsara.settings.webhook-url-sub-short');
+    }
+
+    get rows() {
+        return this.connections.map((telematic) => {
+            const summary = this.summaries[telematic.public_id] ?? null;
+            const unmatched = telematic.config?.samsara?.unmatched_vehicles === 'leave' ? 'leave' : 'create';
+
+            return {
+                telematic,
+                id: telematic.public_id,
+                name: telematic.name || telematic.public_id,
+                status: telematic.status ?? 'initialized',
+                statusTone: STATUS_TONES[telematic.status] ?? '',
+                linked: summary ? `${summary.linked} / ${summary.devices}` : '—',
+                hasNotLinked: (summary?.not_linked ?? 0) > 0,
+                unmatched: this.intl.t(unmatched === 'leave' ? 'samsara.settings.unmatched-leave' : 'samsara.settings.unmatched-create'),
+                webhookUrl: this.connectionWebhookUrl(telematic),
             };
-        } catch (err) {
-            this.notifications.serverError(err);
-            debug('[Samsara] Failed to run sync for Samsara API Credential: ' + err.message);
-        }
+        });
     }
 
-    @task *syncVehicle(samsaraVehicle) {
+    /** The webhook URL for one connection: the provider's URL with the connection's ID, so Fleet-Ops matches each delivery to it. */
+    connectionWebhookUrl(telematic) {
+        const url = this.webhookUrl;
+        const id = telematic?.public_id;
+
+        if (!url || !id) {
+            return null;
+        }
+
+        return `${url}${url.includes('?') ? '&' : '?'}telematic=${id}`;
+    }
+
+    @task *load() {
         try {
-            this.currentVehicleSyncing = samsaraVehicle.id;
+            const [provider, connections, summaries] = yield Promise.all([
+                this.fetch.get('provider', {}, { namespace: NAMESPACE }),
+                this.canList ? this.store.query('telematic', { provider: 'samsara', sort: '-created_at' }) : [],
+                this.canList ? this.fetch.get('connections', {}, { namespace: NAMESPACE }).catch(() => ({ connections: {} })) : { connections: {} },
+            ]);
 
-            const result = yield this.fetch.post(`vehicles/${samsaraVehicle.id}/sync`, {}, { namespace: 'samsara/int/v1' });
-            this.notifications.success(`Vehicle (${result.samsaraVehicle.name}) synced successfully.`);
-        } catch (err) {
-            this.notifications.serverError(err);
-            debug('[Samsara] Failed to run sync for Samsara API Credential: ' + err.message);
-        } finally {
-            this.currentVehicleSyncing = null;
+            this.provider = provider;
+            this.connections = connections?.toArray?.() ?? Array.from(connections ?? []);
+            this.summaries = summaries?.connections ?? {};
+            this.error = null;
+        } catch (error) {
+            this.error = error?.message ?? this.intl.t('samsara.settings.load-error');
         }
     }
 
-    @action createNewCredential() {
+    @action connect() {
+        return this.hostRouter.transitionTo(`${TELEMATICS_ROUTE}.new`, { queryParams: { setupProvider: 'samsara' } });
+    }
+
+    @action open(row) {
+        return this.hostRouter.transitionTo(`${TELEMATICS_ROUTE}.details`, row.id);
+    }
+
+    @action async copy(value, event) {
+        event?.stopPropagation?.();
+
         try {
-            const newApiCredential = this.store.createRecord('samsara-credential', {
-                name: 'New API Credential',
-                api_base_url: 'https://api.samsara.com',
-                sync_interval: 5,
-            });
-            this.apiCredentials = [...this.apiCredentials, newApiCredential];
-        } catch (err) {
-            debug('[Samsara] Failed to create new API Credential: ' + err.message);
+            await navigator.clipboard.writeText(value);
+            this.notifications.success(this.intl.t('samsara.settings.copied'));
+        } catch {
+            this.notifications.error(this.intl.t('samsara.settings.copy-failed'));
         }
-    }
-
-    @action changeVehiclesPage(page = 1) {
-        this.loadSamsaraVehicles.perform({ page });
-    }
-
-    @action searchVehicles() {
-        this.loadSamsaraVehicles.perform({ page: 1, search: this.vehicleSearchQuery });
-    }
-
-    @action viewFleetOpsVehicle(fleetopsVehicle) {
-        return this.hostRouter.transitionTo('console.fleet-ops.management.vehicles.index.details', fleetopsVehicle);
     }
 }

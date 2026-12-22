@@ -1,13 +1,14 @@
-> v0.1.2 ~ "A much smaller console download"
+> v0.2.0 ~ "Samsara in Fleet-Ops telematics"
 
 ---
 ## Highlights
 
-- **The console files no longer carry a copy of the console's translations.** The Samsara release on the Fleetbase Extensions Registry is now built against Fleetbase v0.9.4 (`@fleetbase/ember-ui` 0.4.7 and `@fleetbase/ember-core` 0.4.3). Until v0.9.4 every extension's ready-built console files held the console's own translations in every language: 7.7 MB (about 2.3 MB compressed) that the console never read, but the browser downloaded the first time Samsara was opened. That copy is gone, so the first visit loads far less.
-
-No code changes since v0.1.1.
+- **Samsara is a Fleet-Ops telematics provider.** Samsara organizations are connected from Fleet-Ops' Telematics hub, one or several, each tested, synced and changed like any other connection. The extension's own credentials and vehicles screens are gone; **Fleet-Ops › Settings › Samsara** now lists the Samsara connections and opens them.
+- **Vehicles where they belong.** Each Samsara vehicle is attached to the Fleet-Ops vehicle with its VIN, else its plate. A new setting on each connection decides what happens to one that matches none: create a Fleet-Ops vehicle (the default), or leave it not linked. **Match now** applies it to vehicles already synced.
+- **Positions and alerts.** A sync brings each vehicle's latest position. Webhooks move vehicles live and bring Samsara alerts, all listed in the connection's Events tab. Samsara's own webhook signature is checked when a secret is set.
+- **EU region.** Connections for Samsara's EU cloud set the region under advanced settings.
 
 ---
 ## Upgrading
 
-No changes needed. Update from the Extensions page, or with `flb update`. A Fleetbase that ships Samsara in its image (`api/extensions`, or `.github/stacks/<stack>/extensions`) requires this version there, updates the lock and deploys.
+Requires Fleet-Ops with telematics. Update from the Extensions page, or with `flb update`, and run the migrations: each 0.1 credential becomes a Samsara connection and each linked vehicle one of its devices. The 0.1 webhook URL keeps working, and the old tables are kept. Permissions now follow Fleet-Ops' telematics permissions; the `samsara` roles and permissions are no longer used.

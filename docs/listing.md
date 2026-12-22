@@ -1,14 +1,19 @@
-Samsara connects your Samsara account to Fleetbase Fleet-Ops, so the vehicles you run on Samsara appear and move in the same place as the rest of your fleet.
+Samsara connects your Samsara organization to Fleetbase Fleet-Ops telematics, so the vehicles you run on Samsara appear and move in the same place as the rest of your fleet.
 
 ## What it does
 
-- **Vehicle import.** Vehicles are imported from Samsara with their VIN, serial number and metadata, and can be linked to vehicles that already exist in Fleet-Ops.
-- **Live positions.** Samsara webhooks update each vehicle's location as it reports.
-- **Scheduled sync.** Vehicle data is refreshed on an interval you choose, from 1 to 60 minutes, with automatic retries when a call fails.
-- **Credentials per organization.** Each organization stores its own Samsara API token, for the sandbox or production environment.
-- **A record of what happened.** Every sync and webhook event is logged, with a health check and sync status for each credential.
-- **Permissions.** Access to credentials, vehicles and syncs is controlled by Fleetbase roles.
+- **Samsara in Fleet-Ops telematics.** Connect one or more Samsara organizations from Fleet-Ops' Telematics hub. Each connection is tested, synced and changed like any other telematics connection.
+- **Vehicles where they belong.** Each Samsara vehicle is attached to the Fleet-Ops vehicle with its VIN, else its plate. For a vehicle that matches none, each connection either creates a Fleet-Ops vehicle from Samsara's details or leaves it not linked, for you to attach.
+- **Live positions and alerts.** Samsara webhooks move vehicles on the map as they report, and Samsara alerts arrive as events. With a webhook secret, Fleet-Ops refuses webhooks Samsara did not sign.
+- **Events.** Every position and alert is listed in the connection's Events tab.
+- **Scheduled sync.** Vehicles and their latest positions are refreshed twice a day, and whenever you sync a connection.
+- **US and EU.** Organizations on Samsara's EU cloud set the region in the connection's advanced settings.
+- **Permissions.** Access follows Fleet-Ops' telematics permissions.
 
 ## What you need
 
-A Samsara account with an API token. For live positions, the Fleetbase API must be reachable from Samsara, so it can deliver webhooks.
+A Samsara organization with an API token that can read vehicles and vehicle stats. For live positions and alerts, the Fleetbase API must be reachable from Samsara, so it can deliver webhooks.
+
+## Upgrading from 0.1
+
+Credentials and linked vehicles from 0.1 move into Fleet-Ops telematics when the extension is updated: each credential becomes a Samsara connection and each linked vehicle one of its devices. The webhook URL from 0.1 keeps working.

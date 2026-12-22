@@ -3,7 +3,7 @@
         <img src="https://github.com/user-attachments/assets/5c9bf4c6-64ac-40f5-ada8-4ec48ec9ca1e" width="180" height="180" />
     </p>
     <p align="center">
-       A comprehensive Fleetbase extension that integrates with the Samsara API for vehicle data import and real-time location tracking. This extension enables fleet operators to seamlessly sync vehicle data from Samsara into their Fleetbase instance, providing unified fleet management capabilities.
+       Samsara vehicles, positions and alerts in Fleet-Ops telematics: connect one or more Samsara organizations, and each Samsara vehicle lands on its Fleet-Ops vehicle and moves on the map.
     </p>
 </p>
 
@@ -11,39 +11,20 @@
 
 ## Overview
 
-The Samsara Extension bridges the gap between Samsara's fleet management platform and Fleetbase's comprehensive logistics solution. It provides real-time vehicle data synchronization, location tracking, and event processing capabilities that enhance fleet visibility and operational efficiency.
+Samsara brings Samsara vehicles into Fleet-Ops telematics. It registers Samsara as a Fleet-Ops telematics provider, so Samsara organizations are connected, tested, synced and watched from Fleet-Ops' Telematics hub, like any other provider.
 
 * PHP 8.2 or above
-* Ember.js v5.4 or above
-* Ember CLI v5.4 or above
-* Node.js v18 or above
-
-### Key Benefits
-
-- **Unified Fleet Management**: Manage both Samsara and non-Samsara vehicles within a single Fleetbase interface
-- **Real-time Location Tracking**: Automatic location updates via Samsara webhooks
-- **Comprehensive Vehicle Data**: Import detailed vehicle information including VIN, serial numbers, and metadata
-- **Multi-tenant Architecture**: Secure company-level data isolation
-- **Role-based Access Control**: Granular permissions for different user roles
-- **Scalable Integration**: Handles high-volume webhook events and API calls
+* Fleetbase with Fleet-Ops (`fleetbase/fleetops-api`) and its telematics
+* Ember.js v5.4 or above, Node.js v18 or above
 
 ## Features
 
-### Core Functionality
-
-- **Vehicle Data Synchronization**: Automated import of vehicle information from Samsara
-- **Real-time Location Updates**: Live vehicle tracking via webhook integration
-- **Credential Management**: Secure storage and management of Samsara API credentials
-- **Event Processing**: Comprehensive webhook event handling and logging
-- **Multi-company Support**: Full multi-tenancy with company-level data isolation
-
-### Advanced Features
-
-- **Scheduled Synchronization**: Configurable sync intervals for vehicle data
-- **Error Handling & Retry Logic**: Robust error handling with automatic retry mechanisms
-- **Health Monitoring**: Built-in health checks and sync status monitoring
-- **Audit Trail**: Complete logging of all sync operations and webhook events
-- **Flexible Linking**: Link Samsara vehicles to existing FleetOps vehicles
+- **One or more connections.** Each Samsara organization is a Fleet-Ops telematics connection with its own API token, webhook secret and region (US or EU).
+- **Vehicle matching.** Each Samsara vehicle becomes a device of its connection, attached to the Fleet-Ops vehicle with its VIN, else its plate. When none matches, the connection either creates a Fleet-Ops vehicle from Samsara's details (the default) or leaves the device not linked. A device already on a vehicle is never moved.
+- **Positions.** A sync fetches each vehicle's latest GPS reading with the inventory; Samsara webhooks move vehicles as they report.
+- **Alerts and events.** Samsara alerts arrive as events; positions and alerts are listed in the connection's Events tab.
+- **Signed webhooks.** With a webhook secret, Samsara's `X-Samsara-Signature` is checked, and a signed webhook without a connection id goes to the connection whose secret signed it.
+- **Scheduled sync.** `samsara:sync` runs twice a day, for every active Samsara connection.
 
 ## Structure
 
@@ -83,7 +64,7 @@ The Samsara Extension bridges the gap between Samsara's fleet management platfor
 Install the PHP packages using Composer:
 
 ```bash
-composer require fleetbase/core-api
+composer require fleetbase/fleetops-api
 composer require fleetbase/samsara-api
 ```
 ### Frontend
@@ -96,97 +77,25 @@ pnpm install @fleetbase/samsara-engine
 
 ## Configuration
 
-### Environment Variables
+1. In the console, open **Fleet-Ops › Settings › Samsara** and click **Connect Samsara** (or add a Samsara connection in **Fleet-Ops › Connectivity › Telematics**).
+2. Paste a Samsara API token with read access to vehicles and vehicle stats. Add the webhook signing secret if you use webhooks; set the region to `eu` under the advanced settings for Samsara's EU cloud.
+3. Under **Samsara vehicles**, choose what happens to a Samsara vehicle no Fleet-Ops vehicle matches.
+4. Save, then **Sync devices**.
+5. For live positions and alerts, create a webhook in Samsara with the connection's webhook URL (`…/webhooks/telematics/samsara?telematic=<connection id>`), for vehicle location and alert events.
 
-Add the following environment variables to your `.env` file:
+Access follows Fleet-Ops' telematics permissions (`fleet-ops view/update telematic`).
 
-```env
-# Samsara Extension Configuration
-SAMSARA_DEFAULT_SYNC_INTERVAL=5
-SAMSARA_WEBHOOK_TIMEOUT=30
-SAMSARA_API_TIMEOUT=30
-SAMSARA_MAX_RETRY_ATTEMPTS=3
+### Commands
+
+```bash
+php artisan samsara:sync                  # sync active connections and match their devices
+php artisan samsara:sync --connection=ID  # one connection
+php artisan samsara:sync --move           # first move credentials and links from 0.1
 ```
 
-### Samsara API Credentials
+### Upgrading from 0.1
 
-The extension requires Samsara API credentials to function. You can configure these through the Fleetbase console:
-
-1. Navigate to **FleetOps > Settings > Samsara**
-2. Click **Add Credential**
-3. Fill in the required information:
-   - **Name**: A descriptive name for the credential set
-   - **API Token**: Your Samsara API token
-   - **API Base URL**: Usually `https://api.samsara.com` (leave blank for default)
-   - **Environment**: Select Sandbox or Production
-   - **Sync Interval**: How often to sync vehicle data (1-60 minutes)
-
-### Webhook Configuration
-
-For real-time updates, configure webhooks in your Samsara dashboard:
-
-1. **Webhook URL**: `https://api.fleetbase.io/int/v1/samsara/webhook/{companyId}`
-2. **Events**: Select the events you want to receive:
-   - Vehicle Location Updates
-   - Vehicle Information Changes
-   - Alert Events
-3. **Secret**: Generate a webhook secret for signature verification
-
-## Usage
-
-### Basic Vehicle Synchronization
-
-Once configured, the extension automatically synchronizes vehicle data from Samsara. You can also trigger manual synchronization:
-
-1. Navigate to **FleetOps > Settings > Samsara > Vehicles**
-2. Click **Sync All** to import all vehicles
-3. Use the **Sync** button next to individual vehicles for selective updates
-
-## Permissions & Security
-
-The extension implements comprehensive role-based access control with the following permission structure:
-
-### Permission Categories
-
-#### Credential Permissions
-- `samsara view credentials`: View API credentials
-- `samsara create credentials`: Create new credentials
-- `samsara update credentials`: Modify existing credentials
-- `samsara delete credentials`: Remove credentials
-- `samsara test credentials`: Test API connections
-- `samsara manage credentials`: Activate/deactivate credentials
-
-#### Vehicle Permissions
-- `samsara view vehicles`: View vehicle data and sync status
-- `samsara create vehicles`: Create new vehicle syncs
-- `samsara update vehicles`: Modify vehicle sync settings
-- `samsara delete vehicles`: Remove vehicle syncs
-- `samsara sync vehicles`: Trigger manual synchronization
-- `samsara link vehicles`: Link/unlink vehicles to FleetOps
-- `samsara view location history`: Access vehicle location history
-
-#### Webhook Permissions
-- `samsara view webhook events`: View webhook events and logs
-- `samsara manage webhook events`: Retry events and manage settings
-
-#### Administrative Permissions
-- `samsara view sync status`: View synchronization status
-- `samsara manage sync`: Trigger syncs and manage settings
-- `samsara admin`: Full administrative access
-
-### Predefined Roles
-
-#### Samsara Viewer
-Basic read-only access to view vehicles, credentials, and events.
-
-#### Samsara Operator
-Operational access including vehicle syncing and linking capabilities.
-
-#### Samsara Manager
-Management access including credential management and webhook configuration.
-
-#### Samsara Administrator
-Full administrative access to all extension features.
+A migration moves each 0.1 credential into a Samsara connection and each linked Samsara vehicle into one of its devices, attached to the same Fleet-Ops vehicle. The extension's old tables are left untouched. The 0.1 webhook URL (`/samsara/webhook/{company}`) keeps working: it forwards to the company's moved connection.
 
 ## Usage
 

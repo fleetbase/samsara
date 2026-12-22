@@ -1,23 +1,118 @@
+/* Samsara: Fleet-Ops › Settings › Samsara (the shared Settings::Page) and a Samsara
+   connection's section in Fleet-Ops' telematic sheet. Colours are the console's --fb-*
+   tokens, so light and dark follow the theme. */
+
 .samsara-logo-icon {
     width: 12px;
     max-width: 12px;
 }
 
-#fleetops-virtual-wrapper {
-    max-width: 58rem;
+.samsara-settings-provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 16px;
 }
 
-#fleetops-virtual-wrapper body[data-theme='dark'] .next-table-wrapper table tbody tr td span a,
-#fleetops-virtual-wrapper body[data-theme='dark'] .next-table-wrapper table tbody tr td a,
-#fleetops-virtual-wrapper .next-table-wrapper table tbody tr td span a,
-#fleetops-virtual-wrapper .next-table-wrapper table tbody tr td a {
-    color: rgba(59, 130, 246, 100%);
-    text-decoration: underline;
+.samsara-settings-provider-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
 }
 
-#fleetops-virtual-wrapper body[data-theme='dark'] .next-table-wrapper table tbody tr td span a:hover,
-#fleetops-virtual-wrapper body[data-theme='dark'] .next-table-wrapper table tbody tr td a:hover,
-#fleetops-virtual-wrapper .next-table-wrapper table tbody tr td span a:hover,
-#fleetops-virtual-wrapper .next-table-wrapper table tbody tr td a:hover {
-    color: rgba(96, 165, 260, 100%);
+.samsara-settings-provider-icon .samsara-logo-icon {
+    width: 16px;
+    max-width: 16px;
+}
+
+.samsara-settings-provider-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.samsara-settings-provider-name {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.samsara-settings-provider-description {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* Table cells stay on one line. */
+.samsara-settings-table td {
+    white-space: nowrap;
+}
+
+.samsara-settings-table td.samsara-settings-name-cell {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.samsara-settings-table td.is-warning {
+    color: var(--fb-warning, #b45309);
+}
+
+.samsara-settings-table td.samsara-settings-url-cell {
+    max-width: 220px;
+}
+
+.samsara-settings-url {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-settings-url-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 2px 0 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+}
+
+.samsara-settings-url-field > .samsara-settings-url {
+    flex: 1;
+    color: var(--fb-text);
+}
+
+/* A connection's linked counts and its Match now button, on one line. */
+.samsara-connection-counts {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* At phone width the webhook and policy columns give way; each URL is still copied from its row. */
+@container (max-width: 560px) {
+    .samsara-settings-table th:nth-child(4),
+    .samsara-settings-table td:nth-child(4),
+    .samsara-settings-table th:nth-child(5),
+    .samsara-settings-table td.samsara-settings-url-cell {
+        display: none;
+    }
 }
