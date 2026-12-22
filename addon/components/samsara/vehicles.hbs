@@ -68,20 +68,9 @@
                     {{/each}}
                 </select>
             {{/if}}
-            {{#if this.canMatch}}
-                <Button
-                    @icon={{if this.matchAll.isRunning "spinner" "wand-magic-sparkles"}}
-                    @iconSpin={{this.matchAll.isRunning}}
-                    @text={{t "samsara.vehicles.match-all"}}
-                    @disabled={{this.matchAll.isRunning}}
-                    @onClick={{perform this.matchAll}}
-                    @helpText={{t "samsara.vehicles.match-all-help"}}
-                    data-test-samsara-match-all
-                />
-            {{/if}}
         </:header>
     </Layout::Resource::Tabular>
     {{#if this.selected}}
-        <Samsara::VehicleSheet @row={{this.selected}} @onClose={{this.close}} @onChange={{this.changed}} />
+        <this.VehicleSheet @row={{this.selected}} @onClose={{this.close}} @onChange={{this.changed}} />
     {{/if}}
 </div>

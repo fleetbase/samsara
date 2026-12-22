@@ -6,9 +6,11 @@
             <h3>{{t "samsara.window.no-access"}}</h3>
             <p>{{t "samsara.window.no-access-help"}}</p>
         </div>
-    {{else if (and this.loaded (not this.hasConnections))}}
+    {{else if (not this.loaded)}}
+        <div class="samsara-window-empty" aria-busy="true"><Spinner /></div>
+    {{else if (not this.hasConnections)}}
         <div class="samsara-window-empty" data-test-samsara-no-connection>
-            <span class="samsara-window-empty-logo"><SamsaraIcon /></span>
+            <span class="samsara-window-empty-logo"><this.Icon /></span>
             <h3>{{t "samsara.window.no-connection"}}</h3>
             <p>{{t "samsara.window.no-connection-help"}}</p>
             {{#if (can "fleet-ops create telematic")}}
@@ -40,6 +42,19 @@
                 {{#if this.openAlerts}}<span class="samsara-window-tab-count is-warning">{{t "samsara.window.open-count" count=this.openAlerts}}</span>{{/if}}
             </button>
             <span class="samsara-window-tabs-actions">
+                {{#if (and this.canMatch (eq this.tab "vehicles") this.vehicles)}}
+                    <button
+                        type="button"
+                        class="samsara-window-tool is-primary"
+                        title={{t "samsara.vehicles.match-all-help"}}
+                        disabled={{this.vehicles.matchAll.isRunning}}
+                        data-test-samsara-match-all
+                        {{on "click" this.matchAll}}
+                    >
+                        <FaIcon @icon={{if this.vehicles.matchAll.isRunning "spinner" "wand-magic-sparkles"}} @spin={{this.vehicles.matchAll.isRunning}} @size="sm" />
+                        <span>{{t "samsara.vehicles.match-all"}}</span>
+                    </button>
+                {{/if}}
                 <button type="button" class="samsara-window-tool" data-test-samsara-linking {{on "click" this.openLinking}}>
                     <FaIcon @icon="link" @size="sm" />
                     <span>{{t "samsara.window.linking"}}</span>
@@ -52,13 +67,13 @@
         </div>
         <div class="samsara-window-body">
             {{#if (eq this.tab "alerts")}}
-                <Samsara::Alerts @connections={{this.connections}} @onStats={{this.setAlertStats}} />
+                <this.Alerts @connections={{this.connections}} @onStats={{this.setAlertStats}} />
             {{else}}
-                <Samsara::Vehicles @connections={{this.connections}} @onStats={{this.setVehicleStats}} @onRegister={{this.registerVehicles}} @onShowAlerts={{fn this.showTab "alerts"}} />
+                <this.Vehicles @connections={{this.connections}} @onStats={{this.setVehicleStats}} @onRegister={{this.registerVehicles}} @onShowAlerts={{fn this.showTab "alerts"}} />
             {{/if}}
         </div>
         {{#if this.linkingOpen}}
-            <Samsara::LinkingSheet @connections={{this.connections}} @onChange={{this.connectionChanged}} @onClose={{this.closeLinking}} />
+            <this.LinkingSheet @connections={{this.connections}} @onChange={{this.connectionChanged}} @onClose={{this.closeLinking}} />
         {{/if}}
     {{/if}}
 </div>

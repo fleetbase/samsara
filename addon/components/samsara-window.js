@@ -4,6 +4,10 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
 import { NAMESPACE, TELEMATICS_ROUTE } from '../utils/samsara';
+import SamsaraIcon from './samsara-icon';
+import SamsaraVehicles from './samsara/vehicles';
+import SamsaraAlerts from './samsara/alerts';
+import SamsaraLinkingSheet from './samsara/linking-sheet';
 
 /**
  * Fleet-Ops › Connectivity › Samsara: the Samsara window.
@@ -18,14 +22,22 @@ export default class SamsaraWindowComponent extends Component {
     @service hostRouter;
     @service notifications;
     @service abilities;
+
+    // Fleet-Ops draws this window, so names in its template resolve in Fleet-Ops' engine:
+    // Samsara's own components are handed over as classes.
+    Icon = SamsaraIcon;
+    Vehicles = SamsaraVehicles;
+    Alerts = SamsaraAlerts;
+    LinkingSheet = SamsaraLinkingSheet;
+
     @tracked tab = 'vehicles';
     @tracked connections = [];
     @tracked vehicleStats = null;
     @tracked alertStats = null;
     @tracked linkingOpen = false;
     @tracked loaded = false;
-    /** The Vehicles tab while it shows, to load again after matching from the Linking sheet. */
-    vehicles = null;
+    /** The Vehicles tab while it shows: its Match button sits in the tab bar, and it loads again after matching from the Linking sheet. */
+    @tracked vehicles = null;
 
     constructor() {
         super(...arguments);
@@ -34,6 +46,10 @@ export default class SamsaraWindowComponent extends Component {
 
     get canList() {
         return this.abilities.can('fleet-ops list telematic');
+    }
+
+    get canMatch() {
+        return this.abilities.can('fleet-ops update telematic');
     }
 
     get hasConnections() {
@@ -68,7 +84,16 @@ export default class SamsaraWindowComponent extends Component {
     }
 
     @action registerVehicles(vehicles) {
-        this.vehicles = vehicles;
+        // The tab registers while it renders, and the tab bar has read this already.
+        Promise.resolve().then(() => {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.vehicles = vehicles;
+            }
+        });
+    }
+
+    @action matchAll() {
+        return this.vehicles?.matchAll.perform();
     }
 
     @action openLinking() {

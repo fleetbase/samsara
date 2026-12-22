@@ -112,6 +112,22 @@
     background-color: var(--fb-subtle);
 }
 
+.samsara-window-tool.is-primary {
+    border-color: var(--fb-accent);
+    background-color: var(--fb-accent);
+    color: var(--fb-accent-fg);
+}
+
+.samsara-window-tool.is-primary:hover {
+    opacity: 0.92;
+    background-color: var(--fb-accent);
+}
+
+.samsara-window-tool:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
 .samsara-window-body {
     display: flex;
     flex: 1;
@@ -246,6 +262,7 @@ button.samsara-stat:hover {
 .samsara-cell-name-text,
 .samsara-cell-text {
     display: block;
+    max-width: 240px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

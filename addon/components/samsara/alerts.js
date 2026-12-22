@@ -3,7 +3,8 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task, timeout } from 'ember-concurrency';
-import { NAMESPACE, withMeta, timeAgo } from '../../utils/samsara';
+import { NAMESPACE, withMeta, timeAgo, cell, compact } from '../../utils/samsara';
+import SamsaraAlertSheet from './alert-sheet';
 
 /**
  * The Alerts tab: alerts Samsara sent across the company's connections, open ones first. Read
@@ -13,6 +14,7 @@ export default class SamsaraAlertsComponent extends Component {
     @service fetch;
     @service notifications;
     @service intl;
+    AlertSheet = SamsaraAlertSheet;
     @tracked rows = withMeta();
     @tracked stats = null;
     @tracked query = '';
@@ -50,23 +52,23 @@ export default class SamsaraAlertsComponent extends Component {
     get columns() {
         const t = (key) => this.intl.t(`samsara.alerts.${key}`);
         return [
-            { label: t('col-alert'), valuePath: 'title', cellComponent: 'samsara/cell/alert-title', action: this.open, sticky: true, width: 280, resizable: true },
-            { label: t('col-state'), valuePath: 'state', cellComponent: 'samsara/cell/alert-state', width: 100, resizable: true },
+            { label: t('col-alert'), valuePath: 'title', cellComponent: cell('alert-title'), action: this.open, sticky: true, width: 280, resizable: true },
+            { label: t('col-state'), valuePath: 'state', cellComponent: cell('alert-state'), width: 100, resizable: true },
             { label: t('col-vehicle'), valuePath: 'device.name', width: 180, resizable: true },
-            { label: t('col-fleet-ops'), valuePath: 'vehicle.name', cellComponent: 'samsara/cell/fleet-vehicle', width: 180, resizable: true },
+            { label: t('col-fleet-ops'), valuePath: 'vehicle.name', cellComponent: cell('fleet-vehicle'), width: 180, resizable: true },
             { label: this.intl.t('samsara.vehicles.col-connection'), valuePath: 'connection.name', width: 160, resizable: true, hidden: !this.hasManyConnections },
             { label: t('col-when'), valuePath: 'when', width: 120, resizable: true },
         ];
     }
 
     get params() {
-        return {
+        return compact({
             query: this.query || undefined,
             state: this.state || undefined,
             connection: this.connection || undefined,
             page: this.page,
             limit: 25,
-        };
+        });
     }
 
     @task({ restartable: true }) *load() {

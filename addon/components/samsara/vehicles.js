@@ -3,7 +3,8 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task, timeout } from 'ember-concurrency';
-import { NAMESPACE, withMeta, timeAgo } from '../../utils/samsara';
+import { NAMESPACE, withMeta, timeAgo, cell, compact } from '../../utils/samsara';
+import SamsaraVehicleSheet from './vehicle-sheet';
 
 /**
  * The Vehicles tab: every Samsara vehicle across the company's connections, with the Fleet-Ops
@@ -15,6 +16,7 @@ export default class SamsaraVehiclesComponent extends Component {
     @service notifications;
     @service abilities;
     @service intl;
+    VehicleSheet = SamsaraVehicleSheet;
     @tracked rows = withMeta();
     @tracked stats = null;
     @tracked query = '';
@@ -61,19 +63,19 @@ export default class SamsaraVehiclesComponent extends Component {
             {
                 label: t('col-vehicle'),
                 valuePath: 'name',
-                cellComponent: 'samsara/cell/name',
+                cellComponent: cell('name'),
                 action: this.open,
                 sticky: true,
                 width: 220,
                 resizable: true,
             },
-            { label: t('col-fleet-ops'), valuePath: 'vehicle.name', cellComponent: 'samsara/cell/fleet-vehicle', width: 200, resizable: true },
+            { label: t('col-fleet-ops'), valuePath: 'vehicle.name', cellComponent: cell('fleet-vehicle'), width: 200, resizable: true },
             { label: t('col-vin'), valuePath: 'vin', cellClassNames: 'samsara-cell-mono', width: 180, resizable: true },
             { label: t('col-plate'), valuePath: 'plate', width: 110, resizable: true },
             { label: t('col-make-model'), valuePath: 'make_model', width: 180, resizable: true },
             { label: t('col-connection'), valuePath: 'connection.name', width: 160, resizable: true, hidden: !this.hasManyConnections },
             { label: t('col-last-seen'), valuePath: 'last_seen', width: 120, resizable: true },
-            { label: t('col-alerts'), valuePath: 'open_alerts', cellComponent: 'samsara/cell/alert-count', width: 90, resizable: true },
+            { label: t('col-alerts'), valuePath: 'open_alerts', cellComponent: cell('alert-count'), width: 90, resizable: true },
         ];
     }
 
@@ -88,13 +90,13 @@ export default class SamsaraVehiclesComponent extends Component {
     }
 
     get params() {
-        return {
+        return compact({
             query: this.query || undefined,
             linked: this.linked || undefined,
             connection: this.connection || undefined,
             page: this.page,
             limit: 25,
-        };
+        });
     }
 
     @task({ restartable: true }) *load() {
@@ -121,7 +123,7 @@ export default class SamsaraVehiclesComponent extends Component {
 
     @task *matchAll() {
         try {
-            const { result } = yield this.fetch.post('vehicles/match', { connection: this.connection || undefined }, { namespace: NAMESPACE });
+            const { result } = yield this.fetch.post('vehicles/match', compact({ connection: this.connection }), { namespace: NAMESPACE });
             this.notifyResult(result);
             yield this.load.perform();
         } catch (error) {

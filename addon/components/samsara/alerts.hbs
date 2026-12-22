@@ -72,6 +72,6 @@
         </:header>
     </Layout::Resource::Tabular>
     {{#if this.selected}}
-        <Samsara::AlertSheet @alert={{this.selected}} @onClose={{this.close}} />
+        <this.AlertSheet @alert={{this.selected}} @onClose={{this.close}} />
     {{/if}}
 </div>

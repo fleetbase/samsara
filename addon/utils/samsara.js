@@ -1,9 +1,24 @@
+import { ExtensionComponent } from '@fleetbase/ember-core/contracts';
+
 /** Where the Samsara window's endpoints live. */
 export const NAMESPACE = 'samsara/int/v1';
 
 export const TELEMATICS_ROUTE = 'console.fleet-ops.connectivity.telematics.index';
 export const TELEMATIC_ROUTE = 'console.fleet-ops.connectivity.telematics.index.details';
 export const VEHICLE_ROUTE = 'console.fleet-ops.management.vehicles.index.details';
+
+/**
+ * A table cell of Samsara's. Fleet-Ops' tables render it, so a plain name would resolve in
+ * Fleet-Ops' engine: an engine component makes ember-ui load it from Samsara's.
+ */
+export function cell(name) {
+    return new ExtensionComponent('@fleetbase/samsara-engine', `samsara/cell/${name}`);
+}
+
+/** Query params without the empty ones: the fetch service would send them as "undefined". */
+export function compact(params = {}) {
+    return Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ''));
+}
 
 /** Rows from a list endpoint, with the pager's `meta` on the array as Fleet-Ops' tables expect. */
 export function withMeta(rows = [], meta = {}) {
