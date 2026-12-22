@@ -1,0 +1,8 @@
+{{! The Fleet-Ops vehicle a Samsara vehicle is on, or that it is not linked. }}
+{{#if @row.vehicle}}
+    <span class="samsara-cell-text" title={{@row.vehicle.name}}>{{@row.vehicle.name}}</span>
+{{else if @row.attached_to}}
+    <span class="samsara-cell-text samsara-muted" title={{@row.attached_to}}>{{@row.attached_to}}</span>
+{{else}}
+    <span class="fb-settings-tag is-warning">{{t "samsara.vehicles.not-linked"}}</span>
+{{/if}}

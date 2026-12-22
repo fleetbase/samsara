@@ -1,0 +1,77 @@
+{{! The Alerts tab: figures, then the table. An alert's sheet overlaps the list. }}
+<div class="samsara-tab" data-test-samsara-alerts>
+    {{#if this.stats}}
+        <div class="samsara-stat-strip is-three">
+            <button type="button" class="samsara-stat {{if this.stats.open 'is-warning'}}" {{on "click" (fn this.setState "open")}}>
+                <span class="samsara-stat-label">{{t "samsara.alerts.open"}}</span>
+                <span class="samsara-stat-value">{{this.stats.open}}</span>
+            </button>
+            <button type="button" class="samsara-stat" {{on "click" (fn this.setState "resolved")}}>
+                <span class="samsara-stat-label">{{t "samsara.alerts.resolved"}}</span>
+                <span class="samsara-stat-value">{{this.stats.resolved}}</span>
+            </button>
+            <div class="samsara-stat">
+                <span class="samsara-stat-label">{{t "samsara.alerts.today"}}</span>
+                <span class="samsara-stat-value">{{this.stats.today}}</span>
+            </div>
+        </div>
+    {{/if}}
+    {{#unless this.hasWebhook}}
+        <div class="samsara-notice" data-test-samsara-no-webhook>
+            <FaIcon @icon="circle-info" @size="sm" />
+            <span>{{t "samsara.alerts.no-webhook"}}</span>
+        </div>
+    {{/unless}}
+    <Layout::Resource::Tabular
+        @resource="samsara-alert"
+        @title=""
+        @searchQuery={{this.query}}
+        @onSearch={{perform this.search}}
+        @data={{this.rows}}
+        @columns={{this.columns}}
+        @page={{this.page}}
+        @onPageChange={{this.setPage}}
+        @onReload={{this.reload}}
+        @selectable={{false}}
+        @canSelectAll={{false}}
+        @claimWindow={{false}}
+        @emptyStateComponent={{if
+            this.isFiltered
+            (component
+                "table/empty-state"
+                variant="compact"
+                icon="magnifying-glass"
+                title=(t "samsara.alerts.no-results")
+                description=(t "samsara.vehicles.no-results-help")
+                primaryText=(t "samsara.vehicles.clear-filters")
+                primaryAction=this.clearFilters
+            )
+            (component "table/empty-state" variant="compact" icon="circle-check" title=(t "samsara.alerts.empty") description=(t "samsara.alerts.empty-help"))
+        }}
+    >
+        <:header>
+            <div class="fb-segmented samsara-filter" role="radiogroup" aria-label={{t "samsara.alerts.filter"}}>
+                {{#each this.stateOptions as |option|}}
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={{if (eq this.state option.value) "true" "false"}}
+                        data-test-samsara-state={{option.value}}
+                        {{on "click" (fn this.setState option.value)}}
+                    >{{option.label}}</button>
+                {{/each}}
+            </div>
+            {{#if this.hasManyConnections}}
+                <select class="form-select form-input form-input-sm samsara-connection-select" aria-label={{t "samsara.vehicles.connection"}} {{on "change" this.setConnection}}>
+                    <option value="" selected={{eq this.connection ""}}>{{t "samsara.vehicles.all-connections"}}</option>
+                    {{#each @connections as |connection|}}
+                        <option value={{connection.id}} selected={{eq this.connection connection.id}}>{{connection.name}}</option>
+                    {{/each}}
+                </select>
+            {{/if}}
+        </:header>
+    </Layout::Resource::Tabular>
+    {{#if this.selected}}
+        <this.AlertSheet @alert={{this.selected}} @onClose={{this.close}} />
+    {{/if}}
+</div>

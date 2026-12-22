@@ -1,0 +1,5 @@
+{{! A Samsara vehicle's name: opens its sheet. }}
+<button type="button" class="samsara-cell-name" title={{@value}} {{on "click" this.open}}>
+    <span class="samsara-cell-dot {{if @row.online 'is-online'}}" aria-hidden="true"></span>
+    <span class="samsara-cell-name-text">{{or @value @row.samsara_id}}</span>
+</button>

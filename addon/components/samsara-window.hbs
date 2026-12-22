@@ -1,0 +1,79 @@
+{{! Fleet-Ops › Connectivity › Samsara: tabs, then the tab's table. Sheets overlap the list. }}
+<div class="samsara-window" data-test-samsara-window ...attributes>
+    {{#if (not this.canList)}}
+        <div class="samsara-window-empty">
+            <FaIcon @icon="lock" class="samsara-window-empty-icon" />
+            <h3>{{t "samsara.window.no-access"}}</h3>
+            <p>{{t "samsara.window.no-access-help"}}</p>
+        </div>
+    {{else if (not this.loaded)}}
+        <div class="samsara-window-empty" aria-busy="true"><Spinner /></div>
+    {{else if (not this.hasConnections)}}
+        <div class="samsara-window-empty" data-test-samsara-no-connection>
+            <span class="samsara-window-empty-logo"><this.Icon /></span>
+            <h3>{{t "samsara.window.no-connection"}}</h3>
+            <p>{{t "samsara.window.no-connection-help"}}</p>
+            {{#if (can "fleet-ops create telematic")}}
+                <Button @type="primary" @icon="plus" @text={{t "samsara.window.connect"}} @onClick={{this.connect}} />
+            {{/if}}
+        </div>
+    {{else}}
+        <div class="samsara-window-tabs" role="tablist" aria-label={{t "samsara.extension-name"}}>
+            <button
+                type="button"
+                role="tab"
+                class="samsara-window-tab {{if (eq this.tab 'vehicles') 'is-active'}}"
+                aria-selected={{if (eq this.tab "vehicles") "true" "false"}}
+                data-test-samsara-tab="vehicles"
+                {{on "click" (fn this.showTab "vehicles")}}
+            >
+                {{t "samsara.window.vehicles"}}
+                {{#if this.vehicleStats}}<span class="samsara-window-tab-count">{{this.vehicleStats.devices}}</span>{{/if}}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                class="samsara-window-tab {{if (eq this.tab 'alerts') 'is-active'}}"
+                aria-selected={{if (eq this.tab "alerts") "true" "false"}}
+                data-test-samsara-tab="alerts"
+                {{on "click" (fn this.showTab "alerts")}}
+            >
+                {{t "samsara.window.alerts"}}
+                {{#if this.openAlerts}}<span class="samsara-window-tab-count is-warning">{{t "samsara.window.open-count" count=this.openAlerts}}</span>{{/if}}
+            </button>
+            <span class="samsara-window-tabs-actions">
+                {{#if (and this.canMatch (eq this.tab "vehicles") this.vehicles)}}
+                    <button
+                        type="button"
+                        class="samsara-window-tool is-primary"
+                        title={{t "samsara.vehicles.match-all-help"}}
+                        disabled={{this.vehicles.matchAll.isRunning}}
+                        data-test-samsara-match-all
+                        {{on "click" this.matchAll}}
+                    >
+                        <FaIcon @icon={{if this.vehicles.matchAll.isRunning "spinner" "wand-magic-sparkles"}} @spin={{this.vehicles.matchAll.isRunning}} @size="sm" />
+                        <span>{{t "samsara.vehicles.match-all"}}</span>
+                    </button>
+                {{/if}}
+                <button type="button" class="samsara-window-tool" data-test-samsara-linking {{on "click" this.openLinking}}>
+                    <FaIcon @icon="link" @size="sm" />
+                    <span>{{t "samsara.window.linking"}}</span>
+                </button>
+                <button type="button" class="samsara-window-tool" data-test-samsara-telematics {{on "click" this.openTelematics}}>
+                    <FaIcon @icon="satellite-dish" @size="sm" />
+                    <span>{{t "samsara.window.telematics"}}</span>
+                </button>
+            </span>
+        </div>
+        <div class="samsara-window-body">
+            {{#if (eq this.tab "alerts")}}
+                <this.Alerts @connections={{this.connections}} @onStats={{this.setAlertStats}} />
+            {{else}}
+                <this.Vehicles @connections={{this.connections}} @onStats={{this.setVehicleStats}} @onRegister={{this.registerVehicles}} @onShowAlerts={{fn this.showTab "alerts"}} />
+            {{/if}}
+        </div>
+        {{#if this.linkingOpen}}
+            <this.LinkingSheet @connections={{this.connections}} @onChange={{this.connectionChanged}} @onClose={{this.closeLinking}} />
+        {{/if}}
+    {{/if}}
+</div>
