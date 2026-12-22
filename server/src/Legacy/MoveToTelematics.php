@@ -5,7 +5,7 @@ namespace Fleetbase\Samsara\Legacy;
 use Fleetbase\FleetOps\Models\Device;
 use Fleetbase\FleetOps\Models\Telematic;
 use Fleetbase\FleetOps\Models\Vehicle;
-use Fleetbase\Samsara\Telematics\SamsaraProvider;
+use Fleetbase\Samsara\Telematics\VehicleMatcher;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -62,7 +62,7 @@ class MoveToTelematics
     protected function connection(object $credential, string $token): array
     {
         $existing = Telematic::where('company_uuid', $credential->company_uuid)
-            ->where('provider', SamsaraProvider::KEY)
+            ->where('provider', VehicleMatcher::PROVIDER)
             ->get()
             ->first(fn (Telematic $telematic) => data_get($telematic->meta, self::META_KEY) === $credential->uuid);
 
@@ -74,17 +74,17 @@ class MoveToTelematics
         $telematic->forceFill([
             'company_uuid' => $credential->company_uuid,
             'name'         => $credential->name ?: 'Samsara',
-            'provider'     => SamsaraProvider::KEY,
+            'provider'     => VehicleMatcher::PROVIDER,
             'credentials'  => Crypt::encryptString(json_encode(array_filter([
                 'api_token'      => $token,
                 'webhook_secret' => static::decrypt($credential->webhook_secret),
                 'region'         => str_contains((string) $credential->api_base_url, '.eu.') ? 'eu' : 'us',
             ]))),
             'status' => $credential->is_active ? 'active' : 'initialized',
-            'config' => ['samsara' => ['unmatched_vehicles' => SamsaraProvider::UNMATCHED_CREATE]],
+            'config' => ['samsara' => ['unmatched_vehicles' => VehicleMatcher::UNMATCHED_CREATE]],
             'meta'   => [
-                self::META_KEY      => $credential->uuid,
-                'samsara_moved_at'  => now()->toDateTimeString(),
+                self::META_KEY       => $credential->uuid,
+                'samsara_moved_at'   => now()->toDateTimeString(),
                 'samsara_was_active' => (bool) $credential->is_active,
             ],
         ]);
@@ -115,14 +115,14 @@ class MoveToTelematics
                     $data = json_decode($row->data ?? 'null', true);
                     $device->forceFill([
                         'company_uuid'  => $telematic->company_uuid,
-                        'provider'      => SamsaraProvider::KEY,
+                        'provider'      => VehicleMatcher::PROVIDER,
                         'name'          => $row->name ?: 'Samsara ' . $row->samsara_vehicle_id,
                         'internal_id'   => (string) $row->samsara_vehicle_id,
                         'serial_number' => $row->serial,
                         'status'        => 'offline',
                         'meta'          => [
                             'external_id' => (string) $row->samsara_vehicle_id,
-                            'vehicle'     => is_array($data) ? SamsaraProvider::vehicleDetails($data) : array_filter([
+                            'vehicle'     => is_array($data) ? VehicleMatcher::vehicleDetails($data) : array_filter([
                                 'samsara_id' => (string) $row->samsara_vehicle_id,
                                 'name'       => $row->name,
                                 'vin'        => $row->vin,

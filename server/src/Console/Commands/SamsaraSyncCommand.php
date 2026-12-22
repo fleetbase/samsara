@@ -5,7 +5,6 @@ namespace Fleetbase\Samsara\Console\Commands;
 use Fleetbase\FleetOps\Models\Telematic;
 use Fleetbase\FleetOps\Support\Telematics\TelematicService;
 use Fleetbase\Samsara\Legacy\MoveToTelematics;
-use Fleetbase\Samsara\Telematics\SamsaraProvider;
 use Fleetbase\Samsara\Telematics\VehicleMatcher;
 use Illuminate\Console\Command;
 
@@ -31,7 +30,7 @@ class SamsaraSyncCommand extends Command
             $this->info("Moved {$moved['connections']} connection(s) and {$moved['devices']} vehicle(s); skipped {$moved['skipped']} credential(s) without a readable token.");
         }
 
-        $connections = Telematic::where('provider', SamsaraProvider::KEY)
+        $connections = Telematic::where('provider', VehicleMatcher::PROVIDER)
             ->when($this->option('company'), fn ($query, $company) => $query->where('company_uuid', $company))
             ->when($this->option('connection'), fn ($query, $id) => $query->where(fn ($query) => $query->where('public_id', $id)->orWhere('uuid', $id)))
             ->unless($this->option('force'), fn ($query) => $query->whereIn('status', ['active', 'connected', 'error']))

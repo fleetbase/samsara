@@ -3,7 +3,6 @@
 namespace Fleetbase\Samsara\Observers;
 
 use Fleetbase\FleetOps\Models\Device;
-use Fleetbase\Samsara\Telematics\SamsaraProvider;
 use Fleetbase\Samsara\Telematics\VehicleMatcher;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +14,7 @@ class DeviceObserver
 {
     public function created(Device $device): void
     {
-        if ($device->provider !== SamsaraProvider::KEY || $device->attachable_uuid) {
+        if ($device->provider !== VehicleMatcher::PROVIDER || $device->attachable_uuid) {
             return;
         }
 

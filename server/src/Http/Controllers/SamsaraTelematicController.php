@@ -5,7 +5,6 @@ namespace Fleetbase\Samsara\Http\Controllers;
 use Fleetbase\FleetOps\Models\Telematic;
 use Fleetbase\FleetOps\Support\Telematics\TelematicProviderRegistry;
 use Fleetbase\Http\Controllers\Controller;
-use Fleetbase\Samsara\Telematics\SamsaraProvider;
 use Fleetbase\Samsara\Telematics\VehicleMatcher;
 use Fleetbase\Support\Auth;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +20,7 @@ class SamsaraTelematicController extends Controller
      */
     public function provider(TelematicProviderRegistry $registry): JsonResponse
     {
-        return response()->json($registry->findByKey(SamsaraProvider::KEY)?->toArray() ?? SamsaraProvider::descriptor());
+        return response()->json($registry->findByKey(VehicleMatcher::PROVIDER)?->toArray() ?? []);
     }
 
     /**
@@ -34,7 +33,7 @@ class SamsaraTelematicController extends Controller
         }
 
         $summaries = Telematic::where('company_uuid', session('company'))
-            ->where('provider', SamsaraProvider::KEY)
+            ->where('provider', VehicleMatcher::PROVIDER)
             ->get()
             ->mapWithKeys(fn (Telematic $telematic) => [$telematic->public_id => VehicleMatcher::summary($telematic)]);
 
@@ -65,7 +64,7 @@ class SamsaraTelematicController extends Controller
     protected function connection(string $id): Telematic
     {
         return Telematic::where('company_uuid', session('company'))
-            ->where('provider', SamsaraProvider::KEY)
+            ->where('provider', VehicleMatcher::PROVIDER)
             ->where(fn ($query) => $query->where('public_id', $id)->orWhere('uuid', $id))
             ->firstOrFail();
     }

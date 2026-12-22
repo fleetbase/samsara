@@ -6,8 +6,7 @@ use Fleetbase\FleetOps\Http\Controllers\TelematicWebhookController;
 use Fleetbase\FleetOps\Models\Telematic;
 use Fleetbase\Http\Controllers\Controller;
 use Fleetbase\Samsara\Legacy\MoveToTelematics;
-use Fleetbase\Samsara\Telematics\SamsaraProvider;
-use Fleetbase\Samsara\Telematics\WebhookGuard;
+use Fleetbase\Samsara\Telematics\VehicleMatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,7 +19,7 @@ class LegacyWebhookController extends Controller
 {
     public function handle(Request $request, string $companyId): JsonResponse
     {
-        $connections = Telematic::where('company_uuid', $companyId)->where('provider', SamsaraProvider::KEY)->orderBy('created_at')->get();
+        $connections = Telematic::where('company_uuid', $companyId)->where('provider', VehicleMatcher::PROVIDER)->orderBy('created_at')->get();
 
         $telematic = $connections->first(fn (Telematic $connection) => data_get($connection->meta, MoveToTelematics::META_KEY) && data_get($connection->meta, 'samsara_was_active'))
             ?? ($connections->count() === 1 ? $connections->first() : null);
@@ -29,11 +28,9 @@ class LegacyWebhookController extends Controller
             return response()->json(['error' => $connections->isEmpty() ? 'No Samsara connection' : 'Several Samsara connections: use the webhook URL of the connection in Fleet-Ops'], $connections->isEmpty() ? 404 : 409);
         }
 
+        // Fleet-Ops checks Samsara's signature against this connection's secret.
         $request->query->set('telematic', $telematic->public_id);
-        if (app(WebhookGuard::class)->check($request) === WebhookGuard::REFUSE) {
-            return response()->json(['error' => 'Invalid signature'], 403);
-        }
 
-        return app(TelematicWebhookController::class)->handle($request, SamsaraProvider::KEY);
+        return app(TelematicWebhookController::class)->handle($request, VehicleMatcher::PROVIDER);
     }
 }

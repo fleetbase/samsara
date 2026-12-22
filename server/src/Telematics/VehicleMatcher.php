@@ -15,6 +15,13 @@ use Illuminate\Support\Facades\Log;
  */
 class VehicleMatcher
 {
+    /** Fleet-Ops' telematics provider key for Samsara. */
+    public const PROVIDER = 'samsara';
+
+    /** What a connection does with a Samsara vehicle no Fleet-Ops vehicle matches. */
+    public const UNMATCHED_CREATE = 'create';
+    public const UNMATCHED_LEAVE  = 'leave';
+
     public const LINKED   = 'linked';
     public const CREATED  = 'created';
     public const ATTACHED = 'attached';
@@ -28,12 +35,12 @@ class VehicleMatcher
     {
         $value = data_get($telematic?->config, 'samsara.unmatched_vehicles');
 
-        return $value === SamsaraProvider::UNMATCHED_LEAVE ? SamsaraProvider::UNMATCHED_LEAVE : SamsaraProvider::UNMATCHED_CREATE;
+        return $value === self::UNMATCHED_LEAVE ? self::UNMATCHED_LEAVE : self::UNMATCHED_CREATE;
     }
 
     public static function isSamsara(Device $device, ?Telematic $telematic = null): bool
     {
-        return ($telematic?->provider ?? $device->provider) === SamsaraProvider::KEY;
+        return ($telematic?->provider ?? $device->provider) === self::PROVIDER;
     }
 
     /**
@@ -57,7 +64,7 @@ class VehicleMatcher
         $result  = self::LINKED;
 
         if (!$vehicle) {
-            if (static::unmatchedPolicy($telematic) === SamsaraProvider::UNMATCHED_LEAVE || !$this->canCreateFrom($details)) {
+            if (static::unmatchedPolicy($telematic) === self::UNMATCHED_LEAVE || !$this->canCreateFrom($details)) {
                 return self::LEFT;
             }
             $vehicle = $this->create($device, $details);
@@ -117,13 +124,33 @@ class VehicleMatcher
         ];
     }
 
+    /**
+     * The details a Fleet-Ops vehicle is matched on or created from, from a Samsara vehicle.
+     */
+    public static function vehicleDetails(array $payload): array
+    {
+        $plate = $payload['licensePlate'] ?? $payload['license_plate'] ?? null;
+        $vin   = $payload['vin'] ?? null;
+
+        return array_filter([
+            'samsara_id' => isset($payload['id']) ? (string) $payload['id'] : null,
+            'name'       => $payload['name'] ?? null,
+            'vin'        => filled($vin) ? strtoupper(trim($vin)) : null,
+            'plate'      => filled($plate) ? strtoupper(trim($plate)) : null,
+            'make'       => $payload['make'] ?? null,
+            'model'      => $payload['model'] ?? null,
+            'year'       => isset($payload['year']) ? (string) $payload['year'] : null,
+            'serial'     => $payload['serial'] ?? $payload['serialNumber'] ?? null,
+        ], fn ($value) => $value !== null && $value !== '');
+    }
+
     public function details(Device $device): array
     {
         $meta = $device->meta ?? [];
 
         $details = $meta['vehicle'] ?? [];
         if (!$details && is_array($meta['raw'] ?? null)) {
-            $details = SamsaraProvider::vehicleDetails($meta['raw']);
+            $details = static::vehicleDetails($meta['raw']);
         }
 
         return $details + array_filter(['name' => $device->name, 'samsara_id' => $device->device_id]);
@@ -160,7 +187,7 @@ class VehicleMatcher
     {
         return Device::where('attachable_uuid', $vehicle->uuid)
             ->where('uuid', '!=', $device->uuid)
-            ->where('provider', SamsaraProvider::KEY)
+            ->where('provider', self::PROVIDER)
             ->exists();
     }
 

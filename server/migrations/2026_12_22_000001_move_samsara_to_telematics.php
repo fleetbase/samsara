@@ -3,14 +3,14 @@
 use Fleetbase\Samsara\Legacy\MoveToTelematics;
 use Illuminate\Database\Migrations\Migration;
 
-/**
+/*
  * Samsara credentials and vehicle links become Fleet-Ops telematic connections and devices.
  * The extension's own tables stay, untouched, so this can be checked and run again.
  */
 return new class extends Migration {
     public function up(): void
     {
-        if (!class_exists(\Fleetbase\FleetOps\Models\Telematic::class)) {
+        if (!class_exists(Fleetbase\FleetOps\Models\Telematic::class)) {
             return;
         }
 
