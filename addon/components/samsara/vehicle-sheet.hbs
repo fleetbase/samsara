@@ -1,0 +1,153 @@
+{{! A Samsara vehicle, over the Vehicles table. }}
+<Sheet @title={{this.vehicle.name}} @width="md" @onClose={{@onClose}} class="samsara-sheet" data-test-samsara-vehicle-sheet>
+    <:body>
+        <div class="samsara-sheet-body">
+            <div class="samsara-sheet-status">
+                {{#if this.vehicle.linked}}
+                    <span class="fb-settings-tag is-success">{{t "samsara.sheet.linked-tag"}}</span>
+                {{else}}
+                    <span class="fb-settings-tag is-warning">{{t "samsara.vehicles.not-linked"}}</span>
+                {{/if}}
+                {{#if this.lastSeen}}<span class="samsara-muted">{{t "samsara.sheet.seen" when=this.lastSeen}}</span>{{/if}}
+            </div>
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.sheet.fleet-ops-vehicle"}}</h4>
+                <div class="samsara-card-body">
+                    {{#if this.vehicle.vehicle}}
+                        <div class="samsara-linked-vehicle">
+                            <span class="samsara-linked-vehicle-icon"><FaIcon @icon="truck" @size="sm" /></span>
+                            <span class="samsara-linked-vehicle-text">
+                                <strong>{{this.vehicle.vehicle.name}}</strong>
+                                <span class="samsara-muted">{{or this.vehicle.vehicle.plate this.vehicle.vehicle.vin}}</span>
+                            </span>
+                        </div>
+                        <div class="samsara-card-actions">
+                            <Button @size="xs" @icon="arrow-up-right-from-square" @text={{t "samsara.sheet.open"}} @onClick={{this.openVehicle}} />
+                            {{#if this.canLink}}
+                                <Button @size="xs" @icon="right-left" @text={{t "samsara.sheet.change"}} @onClick={{this.startPicking}} />
+                                <Button @size="xs" @icon="link-slash" @text={{t "samsara.sheet.unlink"}} @onClick={{this.unlink}} data-test-samsara-unlink />
+                            {{/if}}
+                        </div>
+                    {{else if this.vehicle.attached_to}}
+                        <p class="samsara-card-text">{{t "samsara.sheet.attached-elsewhere" name=this.vehicle.attached_to}}</p>
+                        {{#if this.canLink}}
+                            <div class="samsara-card-actions">
+                                <Button @size="xs" @icon="link-slash" @text={{t "samsara.sheet.unlink"}} @onClick={{this.unlink}} />
+                            </div>
+                        {{/if}}
+                    {{else}}
+                        {{#if this.suggestion}}
+                            <div class="samsara-linked-vehicle is-suggestion">
+                                <span class="samsara-linked-vehicle-icon"><FaIcon @icon="wand-magic-sparkles" @size="sm" /></span>
+                                <span class="samsara-linked-vehicle-text">
+                                    <strong>{{this.suggestion.name}}</strong>
+                                    <span class="samsara-muted">{{t "samsara.sheet.suggestion"}}</span>
+                                </span>
+                                {{#if this.canLink}}
+                                    <Button
+                                        @size="xs"
+                                        @type="primary"
+                                        @text={{t "samsara.sheet.link"}}
+                                        @isLoading={{this.link.isRunning}}
+                                        @onClick={{perform this.link this.suggestion.uuid}}
+                                    />
+                                {{/if}}
+                            </div>
+                        {{else}}
+                            <p class="samsara-card-text">{{t "samsara.sheet.no-match"}}</p>
+                        {{/if}}
+                        {{#if this.canLink}}
+                            <div class="samsara-card-actions">
+                                <Button @size="xs" @icon="link" @text={{t "samsara.sheet.link-by-hand"}} @onClick={{this.startPicking}} data-test-samsara-link />
+                                {{#if this.canCreate}}
+                                    <Button @size="xs" @icon="plus" @text={{t "samsara.sheet.create"}} @isLoading={{this.create.isRunning}} @onClick={{perform this.create}} />
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                    {{/if}}
+
+                    {{#if this.picking}}
+                        <div class="samsara-picker" data-test-samsara-picker>
+                            <ModelSelect
+                                @modelName="vehicle"
+                                @selectedModel={{this.picked}}
+                                @placeholder={{t "samsara.sheet.pick-placeholder"}}
+                                @triggerClass="form-select form-input"
+                                @infiniteScroll={{false}}
+                                @renderInPlace={{true}}
+                                @onChange={{this.pick}}
+                                as |model|
+                            >
+                                <span class="samsara-picker-option">{{or model.display_name model.displayName model.name}}
+                                    <span class="samsara-muted">{{or model.plate_number model.vin}}</span></span>
+                            </ModelSelect>
+                            <div class="samsara-card-actions">
+                                <Button @size="xs" @text={{t "samsara.sheet.cancel"}} @onClick={{this.stopPicking}} />
+                                <Button
+                                    @size="xs"
+                                    @type="primary"
+                                    @text={{t "samsara.sheet.link"}}
+                                    @disabled={{not this.picked}}
+                                    @isLoading={{this.link.isRunning}}
+                                    @onClick={{perform this.link this.picked.id}}
+                                />
+                            </div>
+                        </div>
+                    {{/if}}
+                </div>
+            </section>
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.sheet.last-position"}}</h4>
+                <div class="samsara-card-body">
+                    {{#if this.position}}
+                        <dl class="samsara-kv">
+                            <dt>{{t "samsara.sheet.where"}}</dt>
+                            <dd class="samsara-cell-mono">{{this.position}}</dd>
+                            <dt>{{t "samsara.sheet.when"}}</dt>
+                            <dd>{{or this.lastSeen "—"}}</dd>
+                        </dl>
+                    {{else}}
+                        <p class="samsara-card-text">{{t "samsara.sheet.no-position"}}</p>
+                    {{/if}}
+                </div>
+            </section>
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.window.alerts"}}</h4>
+                {{#if this.alertRows.length}}
+                    <ul class="samsara-alert-list">
+                        {{#each this.alertRows as |alert|}}
+                            <li class="samsara-alert-item">
+                                <FaIcon @icon="triangle-exclamation" @size="sm" class={{if (eq alert.state "resolved") "samsara-muted" "samsara-warn"}} />
+                                <span class="samsara-alert-item-title" title={{alert.title}}>{{alert.title}}</span>
+                                <span class="samsara-muted">{{alert.when}}</span>
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{else}}
+                    <div class="samsara-card-body">
+                        <p class="samsara-card-text">{{t "samsara.sheet.no-alerts"}}</p>
+                    </div>
+                {{/if}}
+            </section>
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.sheet.samsara-details"}}</h4>
+                <div class="samsara-card-body">
+                    <dl class="samsara-kv">
+                        {{#each this.details as |entry|}}
+                            <dt>{{t (concat "samsara.sheet.detail-" (get entry 0))}}</dt>
+                            <dd class="samsara-cell-mono" title={{get entry 1}}>{{get entry 1}}</dd>
+                        {{/each}}
+                        {{#if this.vehicle.connection}}
+                            <dt>{{t "samsara.vehicles.col-connection"}}</dt>
+                            <dd><button type="button" class="samsara-link" {{on "click" this.openConnection}}>{{this.vehicle.connection.name}}</button></dd>
+                        {{/if}}
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </:body>
+</Sheet>

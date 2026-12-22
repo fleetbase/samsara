@@ -1,0 +1,47 @@
+{{! Linking: each connection's choice for Samsara vehicles no Fleet-Ops vehicle matches. }}
+<Sheet @title={{t "samsara.linking.title"}} @width="md" @onClose={{@onClose}} class="samsara-sheet" data-test-samsara-linking-sheet>
+    <:body>
+        <div class="samsara-sheet-body">
+            <p class="samsara-card-text samsara-muted">{{t "samsara.linking.help"}}</p>
+            {{#each @connections as |connection|}}
+                <section class="samsara-card" data-test-samsara-linking-connection={{connection.id}}>
+                    <div class="samsara-card-head">
+                        <span class="samsara-card-head-text">
+                            <strong title={{connection.name}}>{{connection.name}}</strong>
+                            <span class="samsara-muted">{{t "samsara.linking.linked-count" linked=connection.linked total=connection.devices}}</span>
+                        </span>
+                        {{#if this.canChange}}
+                            <Button
+                                @size="xs"
+                                @icon="wand-magic-sparkles"
+                                @text={{t "samsara.linking.match-now"}}
+                                @isLoading={{this.match.isRunning}}
+                                @disabled={{this.match.isRunning}}
+                                @onClick={{perform this.match connection}}
+                            />
+                        {{/if}}
+                    </div>
+                    <div class="samsara-card-body">
+                        <span class="samsara-choice-label">{{t "samsara.linking.question"}}</span>
+                        <div class="samsara-choice" role="radiogroup" aria-label={{t "samsara.linking.question"}}>
+                            {{#each this.options as |option|}}
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    class="samsara-choice-option"
+                                    aria-checked={{if (eq connection.unmatched_vehicles option.value) "true" "false"}}
+                                    disabled={{or (not this.canChange) this.setPolicy.isRunning}}
+                                    data-test-samsara-policy={{option.value}}
+                                    {{on "click" (perform this.setPolicy connection option.value)}}
+                                >
+                                    <span class="samsara-choice-name">{{option.label}}</span>
+                                    <span class="samsara-muted">{{option.help}}</span>
+                                </button>
+                            {{/each}}
+                        </div>
+                    </div>
+                </section>
+            {{/each}}
+        </div>
+    </:body>
+</Sheet>

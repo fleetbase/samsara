@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Route;
 | Samsara routes
 |--------------------------------------------------------------------------
 |
-| Samsara connections live in Fleet-Ops telematics, with its routes. The extension adds the
-| vehicle summary and matching of a connection, and keeps the webhook URL it gave out before.
+| Samsara connections live in Fleet-Ops telematics, with its routes. These serve the console's
+| Samsara window (vehicles, alerts, linking) and keep the webhook URL the extension gave out
+| before 0.2.
 */
 Route::prefix(config('samsara.api.routing.prefix', 'samsara'))->namespace('Fleetbase\Samsara\Http\Controllers')->group(
     function ($router) {
@@ -17,10 +18,14 @@ Route::prefix(config('samsara.api.routing.prefix', 'samsara'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1', 'middleware' => ['fleetbase.protected']],
                     function ($router) {
-                        $router->get('provider', 'SamsaraTelematicController@provider');
-                        $router->get('connections', 'SamsaraTelematicController@connections');
-                        $router->get('connections/{id}/vehicles', 'SamsaraTelematicController@summary');
-                        $router->post('connections/{id}/match-vehicles', 'SamsaraTelematicController@matchVehicles');
+                        $router->get('provider', 'ConnectionController@provider');
+                        $router->get('connections', 'ConnectionController@index');
+                        $router->put('connections/{id}/linking', 'ConnectionController@linking');
+                        $router->post('connections/{id}/match-vehicles', 'ConnectionController@match');
+                        $router->get('vehicles', 'VehicleController@index');
+                        $router->post('vehicles/match', 'VehicleController@match');
+                        $router->get('vehicles/{id}', 'VehicleController@show');
+                        $router->get('alerts', 'AlertController@index');
                     }
                 );
             }

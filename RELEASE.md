@@ -1,14 +1,14 @@
-> v0.2.0 ~ "Samsara in Fleet-Ops telematics"
+> v0.2.0 ~ "The Samsara window"
 
 ---
 ## Highlights
 
-- **Samsara is a Fleet-Ops telematics provider.** Samsara organizations are connected from Fleet-Ops' Telematics hub, one or several, each tested, synced and changed like any other connection. The extension's own credentials and vehicles screens are gone; **Fleet-Ops › Settings › Samsara** now lists the Samsara connections and opens them.
-- **Vehicles where they belong.** Each Samsara vehicle is attached to the Fleet-Ops vehicle with its VIN, else its plate. A new setting on each connection decides what happens to one that matches none: create a Fleet-Ops vehicle (the default), or leave it not linked. **Match now** applies it to vehicles already synced.
-- **Positions and alerts.** A sync brings each vehicle's latest position. Webhooks move vehicles live and bring Samsara alerts, all listed in the connection's Events tab. Samsara's own webhook signature is checked when a secret is set.
-- **EU region.** Connections for Samsara's EU cloud set the region under advanced settings.
+- **Fleet-Ops does the telematics.** Samsara organizations connect through Fleet-Ops' own Samsara provider in the Telematics hub, one or several. Fleet-Ops now brings each vehicle's latest position with every sync, Samsara alerts by webhook, Samsara's signed webhooks and the EU region. The extension's own credentials and vehicles screens are gone.
+- **A Samsara window.** **Fleet-Ops › Connectivity › Samsara** lists every Samsara vehicle across connections beside the Fleet-Ops vehicle it is on. Match them all by VIN or plate, match or create vehicles for ticked rows, or link, change and unlink one from its sheet.
+- **Linking.** Each connection decides what happens to a Samsara vehicle no Fleet-Ops vehicle matches: create one (the default) or leave it not linked.
+- **Alerts.** Samsara alerts from every connection in one list, open ones first, with a link to the incident in Samsara.
 
 ---
 ## Upgrading
 
-Requires Fleet-Ops with telematics. Update from the Extensions page, or with `flb update`, and run the migrations: each 0.1 credential becomes a Samsara connection and each linked vehicle one of its devices. The 0.1 webhook URL keeps working, and the old tables are kept. Permissions now follow Fleet-Ops' telematics permissions; the `samsara` roles and permissions are no longer used.
+Requires Fleet-Ops 0.7 with telematics. Update from the Extensions page, or with `flb update`, and run the migrations: each 0.1 credential becomes a Samsara connection and each linked vehicle one of its devices. The 0.1 webhook URL keeps working, and the old tables are kept. Permissions now follow Fleet-Ops' telematics, device and vehicle permissions; the `samsara` roles and permissions are no longer used.

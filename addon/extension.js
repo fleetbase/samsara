@@ -5,23 +5,22 @@ const component = (name) => new ExtensionComponent('@fleetbase/samsara-engine', 
 export default {
     setupExtension(app, universe) {
         const menuService = universe.getService('universe/menu-service');
-        const registryService = universe.getService('universe/registry-service');
 
-        // Samsara connects through Fleet-Ops' telematics. Its settings page sits with
-        // Fleet-Ops' settings and lists the Samsara connections and their vehicles.
+        // Samsara connects through Fleet-Ops' telematics, like every provider. Its window sits
+        // beside Telematics under Connectivity: every Samsara vehicle with the Fleet-Ops vehicle
+        // it is on, and Samsara's alerts.
         menuService.registerMenuItem(
             'engine:fleet-ops',
             new MenuItem({
                 title: 'Samsara',
-                component: component('samsara-settings'),
+                component: component('samsara-window'),
                 icon: 'satellite-dish',
                 iconComponent: component('samsara-icon'),
                 slug: 'samsara',
-                section: 'settings',
+                section: 'connectivity',
+                permission: 'fleet-ops list telematic',
+                description: 'Samsara vehicles and alerts',
             })
         );
-
-        // A Samsara connection's own settings, in Fleet-Ops' connection form and settings sheet.
-        registryService.registerRenderableComponent('fleet-ops:component:telematic:form', component('samsara/connection-section'));
     },
 };

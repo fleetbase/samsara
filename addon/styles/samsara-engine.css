@@ -1,118 +1,577 @@
-/* Samsara: Fleet-Ops › Settings › Samsara (the shared Settings::Page) and a Samsara
-   connection's section in Fleet-Ops' telematic sheet. Colours are the console's --fb-*
-   tokens, so light and dark follow the theme. */
+/* Samsara: Fleet-Ops › Connectivity › Samsara, a window of its own. Colours are the console's
+   --fb-* tokens, so light and dark follow the theme. Table cells stay on one line; sheets
+   overlap the list. */
 
 .samsara-logo-icon {
     width: 12px;
     max-width: 12px;
 }
 
-.samsara-settings-provider {
+/* Fleet-Ops draws an extension page in a centred column under its title. The window bar
+   already names this one, and its table wants the whole window. */
+.fleetops-virtual-page:has(> .samsara-window),
+.fleetops-virtual-page:has(> * > .samsara-window) {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 10px 16px;
+    flex-direction: column;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
-.samsara-settings-provider-icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--fb-border);
-    border-radius: 8px;
-    background-color: var(--fb-subtle);
+.fleetops-virtual-page:has(.samsara-window) > .fleetops-virtual-page-title {
+    display: none;
 }
 
-.samsara-settings-provider-icon .samsara-logo-icon {
-    width: 16px;
-    max-width: 16px;
+.fleetops-window-page:has(.samsara-window) {
+    overflow: hidden;
 }
 
-.samsara-settings-provider-text {
+.samsara-window {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 2px;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
+    color: var(--fb-text);
+    container-type: inline-size;
 }
 
-.samsara-settings-provider-name {
+/* ── Tabs, with Linking and Telematics at the right ── */
+.samsara-window-tabs {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.samsara-window-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--fb-muted);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.samsara-window-tab:hover {
+    color: var(--fb-text);
+}
+
+.samsara-window-tab.is-active {
+    border-bottom-color: var(--fb-accent);
     color: var(--fb-text);
     font-weight: 600;
 }
 
-.samsara-settings-provider-description {
+.samsara-window-tab-count {
     color: var(--fb-muted);
-    font-size: 12px;
-}
-
-/* Table cells stay on one line. */
-.samsara-settings-table td {
-    white-space: nowrap;
-}
-
-.samsara-settings-table td.samsara-settings-name-cell {
-    max-width: 180px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.samsara-settings-table td.is-warning {
-    color: var(--fb-warning, #b45309);
-}
-
-.samsara-settings-table td.samsara-settings-url-cell {
-    max-width: 220px;
-}
-
-.samsara-settings-url {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--fb-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.5px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
 
-.samsara-settings-url-field {
+.samsara-window-tab-count.is-warning {
+    color: var(--fb-warn);
+}
+
+.samsara-window-tabs-actions {
     display: flex;
     align-items: center;
     gap: 6px;
-    width: 100%;
-    min-width: 0;
-    height: 34px;
-    padding: 0 2px 0 10px;
+    align-self: center;
+    margin-left: auto;
+}
+
+.samsara-window-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
     border: 1px solid var(--fb-border);
-    border-radius: 8px;
+    border-radius: var(--fb-radius-control);
+    background-color: var(--fb-surface);
+    color: var(--fb-text);
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.samsara-window-tool:hover {
     background-color: var(--fb-subtle);
 }
 
-.samsara-settings-url-field > .samsara-settings-url {
+.samsara-window-body {
+    display: flex;
     flex: 1;
-    color: var(--fb-text);
+    flex-direction: column;
+    min-height: 0;
 }
 
-/* A connection's linked counts and its Match now button, on one line. */
-.samsara-connection-counts {
-    display: inline-flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
+.samsara-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+}
+
+/* ── Figures ── */
+.samsara-stat-strip {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.samsara-stat-strip.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.samsara-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+button.samsara-stat {
+    cursor: pointer;
+}
+
+button.samsara-stat:hover {
+    background-color: var(--fb-subtle);
+}
+
+.samsara-stat + .samsara-stat {
+    border-left: 1px solid var(--fb-border);
+}
+
+.samsara-stat-label {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* At phone width the webhook and policy columns give way; each URL is still copied from its row. */
-@container (max-width: 560px) {
-    .samsara-settings-table th:nth-child(4),
-    .samsara-settings-table td:nth-child(4),
-    .samsara-settings-table th:nth-child(5),
-    .samsara-settings-table td.samsara-settings-url-cell {
+.samsara-stat-value {
+    color: var(--fb-text);
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.samsara-stat.is-warning .samsara-stat-value {
+    color: var(--fb-warn);
+}
+
+.samsara-notice {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 12px 16px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-text);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.samsara-notice svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--fb-info);
+}
+
+/* ── Toolbar ── */
+.samsara-filter {
+    flex: none;
+}
+
+.samsara-filter button {
+    white-space: nowrap;
+}
+
+.samsara-connection-select {
+    width: auto;
+    max-width: 180px;
+}
+
+/* ── Cells: one line each ── */
+.samsara-tab td {
+    white-space: nowrap;
+}
+
+.samsara-cell-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.samsara-cell-name:hover .samsara-cell-name-text {
+    color: var(--fb-accent);
+}
+
+.samsara-cell-name-text,
+.samsara-cell-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-cell-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--fb-border);
+}
+
+.samsara-cell-dot.is-online {
+    background-color: var(--fb-ok);
+}
+
+.samsara-cell-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.samsara-muted {
+    color: var(--fb-muted);
+}
+
+.samsara-warn {
+    color: var(--fb-warn);
+}
+
+/* ── Sheets ── */
+.samsara-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.samsara-sheet-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+}
+
+.samsara-card {
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+}
+
+.samsara-card-title {
+    margin: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--fb-border);
+    color: var(--fb-text);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.samsara-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.samsara-card-head-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+.samsara-card-head-text strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+}
+
+.samsara-card-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.samsara-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.samsara-linked-vehicle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.samsara-linked-vehicle-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+}
+
+.samsara-linked-vehicle.is-suggestion .samsara-linked-vehicle-icon {
+    color: var(--fb-accent);
+}
+
+.samsara-linked-vehicle-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+.samsara-linked-vehicle-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.samsara-picker-option {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.samsara-kv {
+    display: grid;
+    grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 12.5px;
+}
+
+.samsara-kv dt {
+    color: var(--fb-muted);
+}
+
+.samsara-kv dd {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+.samsara-link:hover {
+    text-decoration: underline;
+}
+
+.samsara-alert-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.samsara-alert-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+}
+
+.samsara-alert-item + .samsara-alert-item {
+    border-top: 1px solid var(--fb-border);
+}
+
+.samsara-alert-item-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.samsara-external {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ── Linking: a choice per connection ── */
+.samsara-choice-label {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.samsara-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.samsara-choice-option {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 11px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-surface);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.samsara-choice-name {
+    font-weight: 600;
+}
+
+.samsara-choice-option[aria-checked='true'] {
+    border-color: var(--fb-accent);
+    box-shadow: 0 0 0 1px var(--fb-accent);
+}
+
+.samsara-choice-option:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+/* ── No connection, no access ── */
+.samsara-window-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.samsara-window-empty h3 {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.samsara-window-empty p {
+    max-width: 380px;
+    margin: 0 0 8px;
+    color: var(--fb-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.samsara-window-empty-logo,
+.samsara-window-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+}
+
+.samsara-window-empty-logo .samsara-logo-icon {
+    width: 20px;
+    max-width: 20px;
+}
+
+/* ── Phone width, or a narrow split window ── */
+@container (max-width: 640px) {
+    .samsara-stat-strip,
+    .samsara-stat-strip.is-three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .samsara-stat:nth-child(3) {
+        border-left: 0;
+    }
+
+    .samsara-stat:nth-child(n + 3) {
+        border-top: 1px solid var(--fb-border);
+    }
+
+    .samsara-window-tool span {
         display: none;
+    }
+
+    .samsara-choice {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

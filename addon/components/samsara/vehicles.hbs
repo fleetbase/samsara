@@ -1,0 +1,87 @@
+{{! The Vehicles tab: figures, then the table with its filters. A row's sheet overlaps the list. }}
+<div class="samsara-tab" data-test-samsara-vehicles>
+    {{#if this.stats}}
+        <div class="samsara-stat-strip">
+            <div class="samsara-stat">
+                <span class="samsara-stat-label">{{t "samsara.vehicles.stat-vehicles"}}</span>
+                <span class="samsara-stat-value">{{this.stats.devices}}</span>
+            </div>
+            <div class="samsara-stat">
+                <span class="samsara-stat-label">{{t "samsara.vehicles.stat-linked"}}</span>
+                <span class="samsara-stat-value">{{this.stats.linked}}</span>
+            </div>
+            <button type="button" class="samsara-stat {{if this.stats.not_linked 'is-warning'}}" {{on "click" (fn this.setLinked "not_linked")}}>
+                <span class="samsara-stat-label">{{t "samsara.vehicles.stat-not-linked"}}</span>
+                <span class="samsara-stat-value">{{this.stats.not_linked}}</span>
+            </button>
+            <button type="button" class="samsara-stat {{if this.stats.open_alerts 'is-warning'}}" {{on "click" @onShowAlerts}}>
+                <span class="samsara-stat-label">{{t "samsara.vehicles.stat-open-alerts"}}</span>
+                <span class="samsara-stat-value">{{this.stats.open_alerts}}</span>
+            </button>
+        </div>
+    {{/if}}
+    <Layout::Resource::Tabular
+        @resource="samsara-vehicle"
+        @title=""
+        @searchQuery={{this.query}}
+        @onSearch={{perform this.search}}
+        @data={{this.rows}}
+        @columns={{this.columns}}
+        @page={{this.page}}
+        @onPageChange={{this.setPage}}
+        @onReload={{this.reload}}
+        @bulkActions={{this.bulkActions}}
+        @selectable={{this.canMatch}}
+        @setupTable={{this.setupTable}}
+        @claimWindow={{false}}
+        @emptyStateComponent={{if
+            this.isFiltered
+            (component
+                "table/empty-state"
+                variant="compact"
+                icon="magnifying-glass"
+                title=(t "samsara.vehicles.no-results")
+                description=(t "samsara.vehicles.no-results-help")
+                primaryText=(t "samsara.vehicles.clear-filters")
+                primaryAction=this.clearFilters
+            )
+            (component "table/empty-state" variant="compact" icon="truck" title=(t "samsara.vehicles.empty") description=(t "samsara.vehicles.empty-help"))
+        }}
+    >
+        <:header>
+            <div class="fb-segmented samsara-filter" role="radiogroup" aria-label={{t "samsara.vehicles.filter"}}>
+                {{#each this.linkedOptions as |option|}}
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={{if (eq this.linked option.value) "true" "false"}}
+                        data-test-samsara-linked={{option.value}}
+                        {{on "click" (fn this.setLinked option.value)}}
+                    >{{option.label}}</button>
+                {{/each}}
+            </div>
+            {{#if this.hasManyConnections}}
+                <select class="form-select form-input form-input-sm samsara-connection-select" aria-label={{t "samsara.vehicles.connection"}} {{on "change" this.setConnection}}>
+                    <option value="" selected={{eq this.connection ""}}>{{t "samsara.vehicles.all-connections"}}</option>
+                    {{#each @connections as |connection|}}
+                        <option value={{connection.id}} selected={{eq this.connection connection.id}}>{{connection.name}}</option>
+                    {{/each}}
+                </select>
+            {{/if}}
+            {{#if this.canMatch}}
+                <Button
+                    @icon={{if this.matchAll.isRunning "spinner" "wand-magic-sparkles"}}
+                    @iconSpin={{this.matchAll.isRunning}}
+                    @text={{t "samsara.vehicles.match-all"}}
+                    @disabled={{this.matchAll.isRunning}}
+                    @onClick={{perform this.matchAll}}
+                    @helpText={{t "samsara.vehicles.match-all-help"}}
+                    data-test-samsara-match-all
+                />
+            {{/if}}
+        </:header>
+    </Layout::Resource::Tabular>
+    {{#if this.selected}}
+        <Samsara::VehicleSheet @row={{this.selected}} @onClose={{this.close}} @onChange={{this.changed}} />
+    {{/if}}
+</div>

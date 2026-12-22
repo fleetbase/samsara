@@ -3,7 +3,7 @@
         <img src="https://github.com/user-attachments/assets/5c9bf4c6-64ac-40f5-ada8-4ec48ec9ca1e" width="180" height="180" />
     </p>
     <p align="center">
-       Samsara vehicles, positions and alerts in Fleet-Ops telematics: connect one or more Samsara organizations, and each Samsara vehicle lands on its Fleet-Ops vehicle and moves on the map.
+       A Samsara window in Fleet-Ops: every Samsara vehicle beside the Fleet-Ops vehicle it is on, matching by VIN or plate, and Samsara alerts from every connection.
     </p>
 </p>
 
@@ -11,7 +11,7 @@
 
 ## Overview
 
-Samsara brings Samsara vehicles into Fleet-Ops telematics. It registers Samsara as a Fleet-Ops telematics provider, so Samsara organizations are connected, tested, synced and watched from Fleet-Ops' Telematics hub, like any other provider.
+Fleet-Ops connects to Samsara itself: its Samsara telematics provider handles credentials, sync, positions, webhooks and alerts, in the Telematics hub like any provider. This extension adds a Samsara window beside Telematics, at **Fleet-Ops › Connectivity › Samsara**, built on Fleet-Ops' Samsara connections and their devices.
 
 * PHP 8.2 or above
 * Fleetbase with Fleet-Ops (`fleetbase/fleetops-api`) and its telematics
@@ -19,12 +19,12 @@ Samsara brings Samsara vehicles into Fleet-Ops telematics. It registers Samsara 
 
 ## Features
 
-- **One or more connections.** Each Samsara organization is a Fleet-Ops telematics connection with its own API token, webhook secret and region (US or EU).
-- **Vehicle matching.** Each Samsara vehicle becomes a device of its connection, attached to the Fleet-Ops vehicle with its VIN, else its plate. When none matches, the connection either creates a Fleet-Ops vehicle from Samsara's details (the default) or leaves the device not linked. A device already on a vehicle is never moved.
-- **Positions.** A sync fetches each vehicle's latest GPS reading with the inventory; Samsara webhooks move vehicles as they report.
-- **Alerts and events.** Samsara alerts arrive as events; positions and alerts are listed in the connection's Events tab.
-- **Signed webhooks.** With a webhook secret, Samsara's `X-Samsara-Signature` is checked, and a signed webhook without a connection id goes to the connection whose secret signed it.
-- **Scheduled sync.** `samsara:sync` runs twice a day, for every active Samsara connection.
+- **Vehicles.** Every Samsara vehicle across connections, with the Fleet-Ops vehicle it is on, its VIN, plate, make and model, when it was last seen and its open alerts. Filter by linked or not, by connection, or search.
+- **Matching.** *Match by VIN or plate* links every not-linked Samsara vehicle to the Fleet-Ops vehicle with its VIN, else its plate. Ticked rows can be matched alone, or each get a new Fleet-Ops vehicle made from Samsara's details. A vehicle already linked is never moved.
+- **Linking by hand.** A vehicle's sheet suggests a match, or picks, changes or unlinks a Fleet-Ops vehicle through Fleet-Ops' own device attach.
+- **Linking setting.** Per connection: create a Fleet-Ops vehicle for a Samsara vehicle no Fleet-Ops vehicle matches when it syncs (the default), or leave it not linked. *Match now* applies it to vehicles already synced.
+- **Alerts.** Samsara alerts from every connection, open ones first, with the vehicle, where and when, and a link to the incident in Samsara. Read only: Samsara opens and resolves them.
+- **Scheduled matching.** `samsara:sync` runs twice a day: it matches not-linked vehicles and asks Fleet-Ops to sync each active Samsara connection.
 
 ## Structure
 

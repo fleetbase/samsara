@@ -1,7 +1,7 @@
 {
     "name": "Samsara",
     "version": "0.2.0",
-    "description": "Vehicle Data Import & Location Integration via Samsara API",
+    "description": "Samsara vehicles and alerts in Fleet-Ops: matching by VIN or plate, linking, and alerts from every connection",
     "repository": "https://github.com/fleetbase/samsara",
     "license": "AGPL-3.0-or-later",
     "author": "Fleetbase Pte Ltd <hello@fleetbase.io>",
@@ -12,15 +12,15 @@
         "api": "^2.0"
     },
     "listing": {
-        "subtitle": "Samsara vehicles, positions and alerts in Fleet-Ops telematics",
+        "subtitle": "A Samsara window in Fleet-Ops: every vehicle, its link and its alerts",
         "description": "docs/listing.md",
-        "promotional_text": "Connect one or more Samsara organizations in Fleet-Ops telematics: each Samsara vehicle lands on its Fleet-Ops vehicle by VIN or plate, and positions and alerts arrive live.",
+        "promotional_text": "See every Samsara vehicle beside the Fleet-Ops vehicle it is on, match them by VIN or plate in one click, and follow Samsara alerts from all your connections.",
         "category": "telematics",
         "tags": [
             "samsara",
             "telematics",
             "vehicles",
-            "tracking",
+            "alerts",
             "integration"
         ],
         "languages": [
@@ -37,18 +37,18 @@
             "terms": "https://fleetbase.io/terms"
         },
         "highlights": [
-            "Samsara as a Fleet-Ops telematics provider, with one or more connections",
-            "Each Samsara vehicle attached to its Fleet-Ops vehicle by VIN or plate, or a new one created from its details",
-            "Live positions and Samsara alerts from webhooks, signed with your webhook secret",
-            "Positions with every sync, scheduled twice a day and on demand",
-            "Every position and alert in the connection's Events tab"
+            "Every Samsara vehicle across connections, with the Fleet-Ops vehicle it is on",
+            "Match by VIN or plate in one click, or for the rows you tick",
+            "Link, change or unlink a vehicle by hand from its sheet",
+            "Per connection: create a Fleet-Ops vehicle for an unmatched Samsara vehicle, or leave it for you",
+            "Samsara alerts from every connection, open ones first, with a link to the incident"
         ],
         "setup_steps": [
-            "Open Fleet-Ops, then Settings, then Samsara, and click Connect Samsara",
-            "Name the connection and paste a Samsara API token (and the webhook secret, if you use webhooks)",
-            "Choose what happens to a Samsara vehicle no Fleet-Ops vehicle matches: create one, or leave it not linked",
-            "Save, then Sync devices to import your vehicles",
-            "For live positions and alerts, add the connection's webhook URL to a webhook in Samsara"
+            "In Fleet-Ops, open Connectivity, then Telematics, and connect Samsara with an API token",
+            "Sync the connection to import its vehicles",
+            "Open Connectivity, then Samsara, and press Match by VIN or plate",
+            "Under Linking, choose what happens to Samsara vehicles no Fleet-Ops vehicle matches",
+            "For alerts and live positions, add the connection's webhook URL to a webhook in Samsara"
         ]
     }
 }

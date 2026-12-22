@@ -46,8 +46,11 @@ class VehicleMatcher
     /**
      * Match one device. Returns what happened: attached (already on a vehicle), linked (to an
      * existing vehicle), created, left (no match, connection says leave) or skipped.
+     *
+     * `$unmatched` overrides the connection's choice for this call: a person ticking rows and
+     * pressing "Create vehicles" has decided for those rows.
      */
-    public function match(Device $device, ?Telematic $telematic = null): string
+    public function match(Device $device, ?Telematic $telematic = null, ?string $unmatched = null): string
     {
         $telematic ??= $device->telematic_uuid ? Telematic::where('uuid', $device->telematic_uuid)->first() : null;
 
@@ -64,7 +67,8 @@ class VehicleMatcher
         $result  = self::LINKED;
 
         if (!$vehicle) {
-            if (static::unmatchedPolicy($telematic) === self::UNMATCHED_LEAVE || !$this->canCreateFrom($details)) {
+            $policy = $unmatched ?? static::unmatchedPolicy($telematic);
+            if ($policy === self::UNMATCHED_LEAVE || !$this->canCreateFrom($details)) {
                 return self::LEFT;
             }
             $vehicle = $this->create($device, $details);
@@ -104,6 +108,30 @@ class VehicleMatcher
                     }
                 }
             });
+
+        return $counts;
+    }
+
+    /**
+     * Match the given devices, as a person ticked them.
+     *
+     * @return array<string,int> Counts by result
+     */
+    public function matchDevices(iterable $devices, ?string $unmatched = null): array
+    {
+        $counts = [self::LINKED => 0, self::CREATED => 0, self::LEFT => 0, self::ATTACHED => 0];
+
+        foreach ($devices as $device) {
+            try {
+                $result = $this->match($device, null, $unmatched);
+            } catch (\Throwable $e) {
+                Log::warning('Samsara: could not match a device to a vehicle', ['device' => $device->public_id, 'error' => $e->getMessage()]);
+                $result = self::LEFT;
+            }
+            if (isset($counts[$result])) {
+                $counts[$result]++;
+            }
+        }
 
         return $counts;
     }

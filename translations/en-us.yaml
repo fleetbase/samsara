@@ -1,48 +1,105 @@
 samsara:
     extension-name: Samsara
-    settings:
-        title: Samsara
-        provider: Provider
-        description-fallback: Connect a Samsara organization to bring its vehicles, positions and alerts into Fleet-Ops.
-        open-docs: Open Samsara's developer docs
-        load-error: Unable to load Samsara
-        retry: Try again
-        connections: Connections
-        connections-help: Each connection is a Fleet-Ops telematics integration that uses a Samsara API token. Open one to test it, sync its vehicles, see its events and change its settings.
+    window:
+        vehicles: Vehicles
+        alerts: Alerts
+        open-count: '{count} open'
+        linking: Linking
+        telematics: Telematics
         connect: Connect Samsara
+        no-connection: No Samsara organization connected
+        no-connection-help: Connect one in Fleet-Ops telematics with a Samsara API token. Its vehicles and alerts then show here.
+        no-access: You can't see Samsara here
+        no-access-help: Ask an administrator for permission to list telematics connections.
+    vehicles:
+        all: All
+        linked: Linked
+        not-linked: Not linked
+        filter: Show
+        connection: Connection
+        all-connections: All connections
+        col-vehicle: Samsara vehicle
+        col-fleet-ops: Fleet-Ops vehicle
+        col-vin: VIN
+        col-plate: Plate
+        col-make-model: Make and model
         col-connection: Connection
-        col-status: Status
-        col-linked: On a vehicle
-        col-unmatched: New vehicles
-        col-webhook: Webhook URL
-        unmatched-create: Created
-        unmatched-leave: Not linked
-        empty-title: No Samsara organization connected
-        empty-help: Connect one to import its vehicles into Fleet-Ops and follow them live.
-        credentials: Credentials
-        credentials-help: What Fleet-Ops asks for when you connect a Samsara organization. Credentials are stored encrypted with the connection.
-        required: Required
-        optional: Optional
-        webhook: Webhook
-        webhook-help: In Samsara, add a webhook to this URL for vehicle locations and alerts, so they reach Fleet-Ops as they happen.
-        webhook-url: Webhook URL
-        webhook-url-sub: Add ?telematic= and the connection's ID. Each connection above lists its own URL, ready to copy.
-        webhook-url-sub-short: Add ?telematic= and the connection's ID, which Fleet-Ops shows once the connection is created.
-        copy-webhook: Copy webhook URL
-        copied: Webhook URL copied.
-        copy-failed: Unable to copy the webhook URL.
-    connection:
-        title: Samsara vehicles
-        tip: Each Samsara vehicle goes onto the Fleet-Ops vehicle with its VIN, else its plate. A vehicle already on another one stays where it is.
-        unmatched: When no Fleet-Ops vehicle matches
-        unmatched-create: Create a vehicle
-        unmatched-leave: Leave it not linked
-        unmatched-create-sub: A Fleet-Ops vehicle is made from Samsara's name, VIN, plate, make, model and year.
-        unmatched-leave-sub: The Samsara vehicle waits under Devices until you attach it to a vehicle.
-        vehicles: On a Fleet-Ops vehicle
-        vehicles-sub: Samsara vehicles attached to a Fleet-Ops vehicle, and those still waiting.
-        linked: "{count} linked"
-        not-linked: "{count} not linked"
-        loading: Loading…
+        col-last-seen: Last seen
+        col-alerts: Alerts
+        stat-vehicles: Samsara vehicles
+        stat-linked: Linked
+        stat-not-linked: Not linked
+        stat-open-alerts: Open alerts
+        match-all: Match by VIN or plate
+        match-all-help: Link every not-linked Samsara vehicle to the Fleet-Ops vehicle with its VIN, else its plate. With no match, each connection's Linking choice applies.
+        match-selected: Match by VIN or plate
+        create-selected: Create vehicles
+        match-done: '{linked} linked, {created} created, {left} not linked'
+        match-none: 'Nothing matched. {left} still not linked.'
+        no-results: No Samsara vehicles match
+        no-results-help: Try other words or clear the filters.
+        clear-filters: Clear filters
+        empty: No Samsara vehicles yet
+        empty-help: They arrive with the next sync of a Samsara connection in Fleet-Ops telematics.
+    sheet:
+        linked-tag: Linked
+        seen: 'Seen {when}'
+        fleet-ops-vehicle: Fleet-Ops vehicle
+        open: Open
+        change: Change
+        unlink: Unlink
+        link: Link
+        link-by-hand: Link a vehicle
+        create: Create a vehicle
+        cancel: Cancel
+        pick-placeholder: Search Fleet-Ops vehicles
+        suggestion: Same VIN or plate
+        no-match: No Fleet-Ops vehicle has this VIN or plate.
+        attached-elsewhere: 'On {name}, which is not a vehicle.'
+        linked: Linked to the Fleet-Ops vehicle
+        created: Fleet-Ops vehicle created and linked
+        not-created: Samsara has no VIN, plate or name to create a vehicle from.
+        unlinked: Unlinked
+        unlink-title: 'Unlink {name}?'
+        unlink-body: '{name} stops updating {vehicle}. Nothing is deleted, and you can link it again.'
+        last-position: Last position
+        where: Where
+        when: When
+        no-position: Samsara has not sent a position yet.
+        no-alerts: No alerts for this vehicle.
+        samsara-details: Samsara details
+        detail-samsara-id: Samsara ID
+        detail-vin: VIN
+        detail-plate: Plate
+        detail-make: Make
+        detail-model: Model
+        detail-year: Year
+        detail-serial: Gateway serial
+    alerts:
+        open: Open
+        resolved: Resolved
+        today: Today
+        filter: Show
+        col-alert: Alert
+        col-state: State
+        col-vehicle: Samsara vehicle
+        col-fleet-ops: Fleet-Ops vehicle
+        col-when: When
+        where-when: Where and when
+        open-in-samsara: Open in Samsara
+        not-linked-help: Link this Samsara vehicle to see its alerts on the Fleet-Ops vehicle.
+        no-webhook: Alerts arrive by webhook. In Samsara, add a webhook to the URL Fleet-Ops shows in the connection's settings, with Alert events.
+        no-results: No alerts match
+        empty: No alerts
+        empty-help: Samsara alerts show here as they happen.
+    linking:
+        title: Linking
+        help: Samsara vehicles are linked to the Fleet-Ops vehicle with the same VIN, else the same plate, when they sync. Choose what happens to one with no match.
+        question: With no matching Fleet-Ops vehicle
+        create: Create a vehicle
+        create-help: From Samsara's name, VIN, plate, make and model.
+        leave: Leave it not linked
+        leave-help: Link it by hand from its sheet.
         match-now: Match now
-        matched: "Matched {linked}, created {created}; {left} left not linked."
+        linked-count: '{linked} of {total} linked'
+        saved: 'Saved for {name}'
