@@ -1,0 +1,69 @@
+{{! A Samsara alert, over the Alerts table. Read only: Samsara opens and resolves it. }}
+<Sheet @title={{@alert.title}} @width="md" @onClose={{@onClose}} class="samsara-sheet" data-test-samsara-alert-sheet>
+    <:body>
+        <div class="samsara-sheet-body">
+            <div class="samsara-sheet-status">
+                {{#if (eq @alert.state "resolved")}}
+                    <span class="fb-settings-tag">{{t "samsara.alerts.resolved"}}</span>
+                {{else}}
+                    <span class="fb-settings-tag is-warning">{{t "samsara.alerts.open"}}</span>
+                {{/if}}
+                {{#if this.when}}<span class="samsara-muted" title={{this.at}}>{{this.when}}</span>{{/if}}
+            </div>
+
+            {{#if (or @alert.summary @alert.details)}}
+                <section class="samsara-card">
+                    <div class="samsara-card-body">
+                        {{#if @alert.summary}}<p class="samsara-card-text">{{@alert.summary}}</p>{{/if}}
+                        {{#if @alert.details}}<p class="samsara-card-text samsara-muted">{{@alert.details}}</p>{{/if}}
+                    </div>
+                </section>
+            {{/if}}
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.alerts.col-vehicle"}}</h4>
+                <div class="samsara-card-body">
+                    <dl class="samsara-kv">
+                        <dt>{{t "samsara.extension-name"}}</dt>
+                        <dd>{{or @alert.device.name "—"}}</dd>
+                        <dt>{{t "samsara.alerts.col-fleet-ops"}}</dt>
+                        <dd>
+                            {{#if @alert.vehicle}}
+                                <button type="button" class="samsara-link" {{on "click" this.openVehicle}}>{{@alert.vehicle.name}}</button>
+                            {{else}}
+                                <span class="fb-settings-tag is-warning">{{t "samsara.vehicles.not-linked"}}</span>
+                            {{/if}}
+                        </dd>
+                        {{#if @alert.connection}}
+                            <dt>{{t "samsara.vehicles.col-connection"}}</dt>
+                            <dd><button type="button" class="samsara-link" {{on "click" this.openConnection}}>{{@alert.connection.name}}</button></dd>
+                        {{/if}}
+                    </dl>
+                    {{#unless @alert.vehicle}}
+                        <p class="samsara-card-text samsara-muted">{{t "samsara.alerts.not-linked-help"}}</p>
+                    {{/unless}}
+                </div>
+            </section>
+
+            <section class="samsara-card">
+                <h4 class="samsara-card-title">{{t "samsara.alerts.where-when"}}</h4>
+                <div class="samsara-card-body">
+                    <dl class="samsara-kv">
+                        <dt>{{t "samsara.sheet.where"}}</dt>
+                        <dd class="samsara-cell-mono">{{or this.position "—"}}</dd>
+                        <dt>{{t "samsara.sheet.when"}}</dt>
+                        <dd>{{or this.at "—"}}</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </:body>
+    <:footer>
+        {{#if @alert.url}}
+            <a class="btn btn-default btn-sm samsara-external" href={{@alert.url}} target="_blank" rel="noopener noreferrer">
+                <FaIcon @icon="arrow-up-right-from-square" @size="sm" />
+                <span>{{t "samsara.alerts.open-in-samsara"}}</span>
+            </a>
+        {{/if}}
+    </:footer>
+</Sheet>

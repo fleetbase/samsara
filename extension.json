@@ -1,26 +1,29 @@
 {
     "name": "Samsara",
-    "version": "0.1.2",
-    "description": "Vehicle Data Import & Location Integration via Samsara API",
+    "version": "0.2.0",
+    "description": "Samsara vehicles and alerts in Fleet-Ops: matching by VIN or plate, linking, and alerts from every connection",
     "repository": "https://github.com/fleetbase/samsara",
     "license": "AGPL-3.0-or-later",
     "author": "Fleetbase Pte Ltd <hello@fleetbase.io>",
     "engine": "package.json",
     "api": "composer.json",
     "compat": {
-        "console": ">=0.9.0 <1.0.0",
-        "api": "^2.0"
+        "console": ">=0.10.0 <1.0.0",
+        "api": "^2.1",
+        "extensions": {
+            "@fleetbase/fleetops-engine": ">=0.8.0 <0.9.0"
+        }
     },
     "listing": {
-        "subtitle": "Import Samsara vehicles and track them live in Fleet-Ops",
+        "subtitle": "A Samsara window in Fleet-Ops: every vehicle, its link and its alerts",
         "description": "docs/listing.md",
-        "promotional_text": "Bring your Samsara fleet into Fleetbase: vehicles are imported with their details, and positions update live from Samsara webhooks.",
+        "promotional_text": "See every Samsara vehicle beside the Fleet-Ops vehicle it is on, match them by VIN or plate in one click, and follow Samsara alerts from all your connections.",
         "category": "telematics",
         "tags": [
             "samsara",
             "telematics",
             "vehicles",
-            "tracking",
+            "alerts",
             "integration"
         ],
         "languages": [
@@ -37,18 +40,18 @@
             "terms": "https://fleetbase.io/terms"
         },
         "highlights": [
-            "Vehicles imported from Samsara with VIN, serial number and metadata",
-            "Live vehicle positions from Samsara webhooks",
-            "Samsara vehicles linked to the vehicles you already have in Fleet-Ops",
-            "Scheduled sync, every 1 to 60 minutes, with automatic retries",
-            "A log of every sync and webhook event"
+            "Every Samsara vehicle across connections, with the Fleet-Ops vehicle it is on",
+            "Match by VIN or plate in one click, or for the rows you tick",
+            "Link, change or unlink a vehicle by hand from its sheet",
+            "Per connection: create a Fleet-Ops vehicle for an unmatched Samsara vehicle, or leave it for you",
+            "Samsara alerts from every connection, open ones first, with a link to the incident"
         ],
         "setup_steps": [
-            "Open Fleet-Ops, then Settings, then Samsara",
-            "Click Add Credential and paste your Samsara API token",
-            "Pick the environment and how often to sync",
-            "Open Vehicles and click Sync All to import your fleet",
-            "For live positions, add the webhook URL shown there to your Samsara dashboard"
+            "In Fleet-Ops, open Connectivity, then Telematics, and connect Samsara with an API token",
+            "Sync the connection to import its vehicles",
+            "Open Connectivity, then Samsara, and press Match by VIN or plate",
+            "Under Linking, choose what happens to Samsara vehicles no Fleet-Ops vehicle matches",
+            "For alerts and live positions, add the connection's webhook URL to a webhook in Samsara"
         ]
     }
 }

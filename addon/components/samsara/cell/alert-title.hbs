@@ -1,0 +1,5 @@
+{{! An alert's title: opens its sheet. }}
+<button type="button" class="samsara-cell-name" title={{@value}} {{on "click" this.open}}>
+    <FaIcon @icon="triangle-exclamation" @size="sm" class={{if (eq @row.state "resolved") "samsara-muted" "samsara-warn"}} />
+    <span class="samsara-cell-name-text">{{@value}}</span>
+</button>
